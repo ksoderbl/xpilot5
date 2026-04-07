@@ -1,0 +1,10 @@
+Debug
+Release
+xpilot__
+*.aps
+*.clw
+*.ncb
+*.mdp
+*.opt
+*.plg
+.exrc

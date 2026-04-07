@@ -1,0 +1,89 @@
+# $Id: Makefile.in,v 1.1 2001/09/23 06:25:26 dick Exp $
+# @configure_input@
+#
+# Makefile.in for xpilot++'s directory contrib
+# ./contrib/Makefile.in
+#
+# Copyright 2001 by XPilot Team "xpilot@xpilot.org"
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Library General Public
+# License as published by the Free Software Foundation; either
+# version 2 of the License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Library General Public License for more details.
+#
+# You should have received a copy of the GNU Library General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307
+# USA.
+#
+# Please report all bugs and problems to "xpilot++@buckosoft.com".
+#
+# $Log: Makefile.in,v $
+# Revision 1.1  2001/09/23 06:25:26  dick
+# Added support for autoconf.
+# Right now, "make install" is not supported.  And config.h is rather empty.
+#
+
+LIBNAME = 
+
+SUBDIRS = msub
+
+CPPFILES =
+
+CLEAN =
+
+################################################################
+TOP=@top_srcdir@
+
+include @top_srcdir@/makeinclude
+
+XPCXXFLAGS = 
+
+OBJECTS = $(CPPFILES:.cpp=.o) $(CFILES:.c=.o)
+
+all:	$(LIBNAME) $(SUBDIRS)
+	@for dir in $(SUBDIRS); do\
+		echo "=== making $$dir ===";\
+		(cd $$dir; $(MAKE) $(MFLAGS)) || exit 1;\
+	done
+
+$(LIBNAME): $(OBJECTS)
+	echo $(LIBCOMMAND) $@ ...
+	$(LIBCOMMAND) $@ $(OBJECTS)
+	$(RANLIB) $@
+
+
+clean:
+	-@ rm -f *.o *.do $(CLEAN) core *~ .makedepend .*.bak cmap
+	# -@ touch .makedepend
+	@for dir in $(SUBDIRS); do\
+		echo "=== making $$dir ===";\
+		(cd $$dir; $(MAKE) $(MFLAGS) clean) || exit 1;\
+	done
+
+distclean: clean
+	-@ rm -f Makefile
+	@for dir in $(SUBDIRS); do\
+		echo "=== making $$dir ===";\
+		(cd $$dir; $(MAKE) $(MFLAGS) distclean) || exit 1;\
+	done
+
+
+
+depend:
+#	makedepend -Y -I.. -f .makedepend $(CPPFILES) $(GLCPPFILES) $(CFILES)
+
+# include .makedepend
+
+################################################################
+
+install:
+
+#
+# End of "$Id: Makefile.in,v 1.1 2001/09/23 06:25:26 dick Exp $".
+#

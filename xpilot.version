@@ -1,0 +1,115 @@
+# $Id: xpilot.version,v 1.23 2007/01/07 02:45:40 dick Exp $
+#
+# xpilot.version - Primary version definitions.
+#
+# XPilot is copyright by the authors; see provided
+# LICENSE file for details.
+# 
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# at your option any later version.
+# 
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+#
+# $Log: xpilot.version,v $
+# Revision 1.23  2007/01/07 02:45:40  dick
+# Tag as version 5.0.0
+#
+# Revision 1.22  2005/06/24 03:07:26  dick
+# Update to version 5.0.0b1
+#
+# Revision 1.21  2004/07/22 13:25:04  dick
+# 5.0.0a10
+# Lots of Purified changes.
+# New NameAndShipButton on the xp5 panel lauches client config.
+#
+# Revision 1.20  2004/05/24 07:40:11  dick
+# 5.0.0a9
+# Show Stdout redisplays the Windows' text window for aid in debugging.
+# ShowLocks displays who everyone is locked on.
+# serverMessage[12] shows two optional strings in the client when he joins.
+#
+# Revision 1.19  2004/05/16 01:40:48  dick
+# 5.0.0a8
+# PrivateServer panel.
+# Sound on Linux fixes.
+#
+# Revision 1.18  2004/05/10 17:07:34  dick
+# Bump to version 5.0.0a8
+#
+# Revision 1.17  2004/05/07 05:50:30  dick
+# Bump to 5.0.0a7
+#
+# Revision 1.16  2004/05/05 18:12:25  dick
+# Bump to 5.0.0a6 (5.0.0a5 never made it out the door)
+#
+# Revision 1.15  2004/05/05 01:24:37  dick
+# Bump to 5.0.0a5
+#
+# Revision 1.14  2004/05/02 03:08:00  dick
+# Audio support.  Separate client and server audio support.
+# Servers will probably always build with -DSOUND
+# Clients will build -DSOUND only if OpenAL is present.
+#
+# Revision 1.13  2004/04/22 15:07:54  dick
+# Bump to version 5.0.0a3
+#
+# Revision 1.12  2004/02/29 07:10:39  dick
+# The next version out of cvs is 5.0.0a2
+#
+# Revision 1.11  2004/01/30 15:49:06  dick
+# Use a for alpha and b for beta because the words are too long for meta.
+# Like "5.0.0alpha1-NT-rank" doesn't fit in the meta server, so use
+# "5.0.0a1-NT-rank" instead.
+#
+# Revision 1.10  2004/01/07 18:38:46  dick
+# Pass OSFLAG to make depend so it won't look for w32 includes.
+#
+
+
+# Version strings:
+# IMPORTANT!   If you're working on an unofficial version, please
+# change the VERSION_STATUS field to avoid confusion.  
+# The official version will have a VERSION_STATUS of blank, 
+# or a0, a1, a2, etc. for ALPHA releases
+# or b0, b1, b2, etc for BETA releases.
+# or alpha or beta for xpilot 4.x releases
+# please do not use these designations.
+# XPilot5 deviates from the xpilot 4.x standard of using the words
+# alpha and beta because the string "5.0.0alpha1-NT-rank" is too
+# big to fit in the meta string (14 chars max).
+#
+      VERSION_MAJOR = 5
+      VERSION_MINOR = 0
+ VERSION_PATCHLEVEL = 0
+     VERSION_STATUS = 
+        RELEASEDATE = January 6, 2007
+
+
+#
+# Address to send bug reports etc.  (Must not be quoted)
+#
+#ifndef ContactAddress
+#define ContactAddress	xpilot@xpilot.org
+#endif /* ContactAddress */
+
+
+#
+# Copyright etc.
+#
+      AUTHORS = Dick Balaska, Jarrod Miller, Bert Gijsbers, Bjørn Stabell & Ken Ronny Schouten
+COPYRIGHTDATE = 1991-2005
+    COPYRIGHT = Copyright © $(COPYRIGHTDATE) by $(AUTHORS)
+        TITLE = XPilot $(VERSION)
+      VERSION = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCHLEVEL)$(VERSION_STATUS)
+   WINVERSION = $(VERSION)-NT
+
