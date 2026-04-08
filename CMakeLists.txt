@@ -57,6 +57,18 @@ file(GLOB XP_COMMON_CPP CONFIGURE_DEPENDS
     "${XPILOT5_SRC_DIR}/common/*.cpp"
 )
 
+if(UNIX AND NOT APPLE)
+    list(REMOVE_ITEM XP_COMMON_CPP
+        "${XPILOT5_SRC_DIR}/common/Ini.Win.cpp"
+    )
+endif()
+
+list(REMOVE_ITEM XP_COMMON_CPP
+    "${XPILOT5_SRC_DIR}/common/ServerOptionsNetClientFl.cpp"
+    "${XPILOT5_SRC_DIR}/common/ServerOptionsPopup.cpp"
+    "${XPILOT5_SRC_DIR}/common/ServerSite.cpp"
+)
+
 # version.h is generated in the old build; for now, if there is no generated
 # version.h in the source tree, create a tiny one in the build tree.
 set(XPILOT5_GENERATED_DIR "${CMAKE_BINARY_DIR}/generated")
