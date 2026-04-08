@@ -2,7 +2,7 @@
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Dick Balaska         <dick@xpilot.org>
@@ -26,15 +26,14 @@
 #include <stdlib.h>
 #include "commonproto.h"
 
-
 /*
-    NAME
+	NAME
 	strlcpy
-    ARGS
+	ARGS
 	char *dest
 	const char *src
 	size_t size
-    DESC
+	DESC
 	Copy src to dest.
 	Dest may hold at most size - 1 characters
 	and will always be NUL terminated,
@@ -45,33 +44,35 @@
 */
 size_t strlcpy(char *dest, const char *src, size_t size)
 {
-    register char	*d = dest;
-    register const char	*s = src;
-    register char	*maxd = dest + (size - 1);
+	char *d = dest;
+	const char *s = src;
+	char *maxd = dest + (size - 1);
 
-    if (size > 0) {
-	while (*s && d < maxd) {
-	    *d = *s;
-	    s++;
-	    d++;
+	if (size > 0)
+	{
+		while (*s && d < maxd)
+		{
+			*d = *s;
+			s++;
+			d++;
+		}
+		*d = '\0';
 	}
-	*d = '\0';
-    }
-    while (*s) {
-	s++;
-    }
-    return (s - src);
+	while (*s)
+	{
+		s++;
+	}
+	return (s - src);
 }
 
-
 /*
-    NAME
+	NAME
 	strlcat
-    ARGS
+	ARGS
 	char *dest
 	const char *src
 	size_t size
-    DESC
+	DESC
 	Append src to dest.
 	Dest may hold at most size - 1 characters
 	and will always be NUL terminated,
@@ -82,26 +83,29 @@ size_t strlcpy(char *dest, const char *src, size_t size)
 */
 size_t strlcat(char *dest, const char *src, size_t size)
 {
-    register char	*d = dest;
-    register const char	*s = src;
-    register char	*maxd = dest + (size - 1);
-    size_t		dlen = 0;
+	char *d = dest;
+	const char *s = src;
+	char *maxd = dest + (size - 1);
+	size_t dlen = 0;
 
-    if (size > 0) {
-	while (*d && d < maxd) {
-	    d++;
+	if (size > 0)
+	{
+		while (*d && d < maxd)
+		{
+			d++;
+		}
+		dlen = (d - dest);
+		while (*s && d < maxd)
+		{
+			*d = *s;
+			s++;
+			d++;
+		}
+		*d = '\0';
 	}
-	dlen = (d - dest);
-	while (*s && d < maxd) {
-	    *d = *s;
-	    s++;
-	    d++;
+	while (*s)
+	{
+		s++;
 	}
-	*d = '\0';
-    }
-    while (*s) {
-	s++;
-    }
-    return dlen + (s - src);
+	return dlen + (s - src);
 }
-
