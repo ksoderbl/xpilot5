@@ -8,7 +8,7 @@
  *      Jarrod Miller        <jarrod@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -71,23 +71,23 @@
 #include "StdAfx.h"
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-#	include <windows.h>
-#	include <io.h>
-#	include <sys/stat.h>
-#	ifndef	FD_SET
-#		include <Winsock2.h>
-#	endif
+#include <windows.h>
+#include <io.h>
+#include <sys/stat.h>
+#ifndef FD_SET
+#include <Winsock2.h>
+#endif
 #else
-#	define	_GNU_SOURCE
-#	include <stdio.h>
-#	include <time.h>
-#	include <stdarg.h>
-#	include <errno.h>
-#	include <dirent.h>
-#	include <sys/stat.h>
-#	include <unistd.h>
-#	include <ctype.h>
-#	include <string.h>
+// #	define	_GNU_SOURCE
+#include <stdio.h>
+#include <time.h>
+#include <stdarg.h>
+#include <errno.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <ctype.h>
+#include <string.h>
 #endif
 
 #include <fcntl.h>
@@ -99,49 +99,49 @@
 #include "const.h"
 #include "portability.h"
 
-ObjList	logEntries;
-int		liveLogEntries = 100;
+ObjList logEntries;
+int liveLogEntries = 100;
 
-int		logH = 0;
-bool	logToFile = false;
-int		logType = LOGAPPEND;
-int		logLevel = LOGMAX;
+int logH = 0;
+bool logToFile = false;
+int logType = LOGAPPEND;
+int logLevel = LOGMAX;
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-	HWND printfWnd;
+HWND printfWnd;
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
-PCSTR	versionBuildOpts = 
-#ifdef	_WINDOWS
+PCSTR versionBuildOpts =
+#ifdef _WINDOWS
 	"Windows"
 #endif
-#ifdef	_UNIX
+#ifdef _UNIX
 	"Unix"
 #endif
-#ifdef	_CYGWIN
+#ifdef _CYGWIN
 	" Cygwin"
 #endif
-#ifdef	_DEBUG
+#ifdef _DEBUG
 	" DEBUG"
 #endif
-;
+	;
 
 ///////////////////////////////////////////////////////////////////////////////
-static void	_xpprintf(const char** lpszFormat, va_list args, ...)
+static void _xpprintf(const char **lpszFormat, va_list args, ...)
 {
 
-	char	u[2048];
-	char*	s = u;
+	char u[2048];
+	char *s = u;
 
 	vsnprintf(u, 2048, *lpszFormat, args);
 	va_end(args);
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-    int		 e = xperrno;		/* Store errno */
-	char	m[2048];
-	char*	t;
-	char*	w;
+	int e = xperrno; /* Store errno */
+	char m[2048];
+	char *t;
+	char *w;
 	/* the stupid edit control (text window) needs \r\n to function within reason */
 	s = m;
 	t = s;
@@ -153,24 +153,23 @@ static void	_xpprintf(const char** lpszFormat, va_list args, ...)
 		*t++ = *w++;
 	}
 	*t = '\0';
-	
 
-	int		l;
+	int l;
 
-//	CWnd*	d = GetCfg()->cWnd;
-//	int		id = GetCfg()->idc_edit1;
-//	if (!d || !d->m_hWnd )		// Don't try to send messages if the window is shutting down
-//		return;
-//	if (!d->m_hWnd)
-//		return;
+	//	CWnd*	d = GetCfg()->cWnd;
+	//	int		id = GetCfg()->idc_edit1;
+	//	if (!d || !d->m_hWnd )		// Don't try to send messages if the window is shutting down
+	//		return;
+	//	if (!d->m_hWnd)
+	//		return;
 	l = SendMessage(printfWnd, WM_GETTEXTLENGTH, 0, 0);
-//	TRACE("l=%d\n", l);
-	if (l > 25000)				// dumb guess of how many lines the edit control can handle
+	//	TRACE("l=%d\n", l);
+	if (l > 25000) // dumb guess of how many lines the edit control can handle
 	{
-		int		l1;
+		int l1;
 		l1 = SendMessage(printfWnd, EM_LINEINDEX, 100, 0);
 		SendMessage(printfWnd, EM_SETSEL, (WPARAM)0, (LPARAM)l1);
-		SendMessage(printfWnd, EM_REPLACESEL, FALSE, (LPARAM)"");
+		SendMessage(printfWnd, EM_REPLACESEL, FALSE, (LPARAM) "");
 	}
 	l = SendMessage(printfWnd, WM_GETTEXTLENGTH, 0, 0);
 	SendMessage(printfWnd, EM_SETSEL, (WPARAM)l, (LPARAM)l);
@@ -180,30 +179,30 @@ static void	_xpprintf(const char** lpszFormat, va_list args, ...)
 	SendMessage(printfWnd, EM_SCROLLCARET, 0, 0);
 
 	// Flush the Windows message queue to display this message now.
-	MSG		msg;
-	BOOL	bRet;
- 	while(bRet = PeekMessage(&msg, NULL, 0, 0, PM_REMOVE) != 0)
-	{ 
+	MSG msg;
+	BOOL bRet;
+	while (bRet = PeekMessage(&msg, NULL, 0, 0, PM_REMOVE) != 0)
+	{
 		if (bRet == -1)
 		{
 			// handle the error and possibly exit
 		}
 		else
 		{
-			TranslateMessage(&msg); 
-			DispatchMessage(&msg); 
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
 		}
-	} 
+	}
 	Trace(u);
-	if (!printfWnd)		// maybe the message loop picked up a terminate command
+	if (!printfWnd) // maybe the message loop picked up a terminate command
 		return;
 #else
 	printf("%s", s);
 #endif
 
-	LString* ls;
+	LString *ls;
 	if (logEntries.GetCount() >= liveLogEntries)
-		ls = (LString*)logEntries.RemoveHead();
+		ls = (LString *)logEntries.RemoveHead();
 	else
 		ls = new LString;
 	ls->s = (PCSTR)s;
@@ -216,16 +215,16 @@ static void	_xpprintf(const char** lpszFormat, va_list args, ...)
 		write(logH, s, strlen(s));
 		return;
 	}
-//#define	FOPTS	O_WRONLY | O_CREAT
+// #define	FOPTS	O_WRONLY | O_CREAT
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-#define	FMODE	(S_IREAD | S_IWRITE)
+#define FMODE (S_IREAD | S_IWRITE)
 #else
-#define	FMODE	(S_IREAD | S_IWRITE)
+#define FMODE (S_IREAD | S_IWRITE)
 #endif
 	if (logToFile)
 	{
-		String	fname;
-		int		fopts;
+		String fname;
+		int fopts;
 		if (logType == LOGAPPEND)
 			fopts = O_WRONLY | O_CREAT | O_APPEND;
 		else
@@ -249,17 +248,17 @@ static void	_xpprintf(const char** lpszFormat, va_list args, ...)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void	xpprintf(const char* lpszFormat, ...)
+void xpprintf(const char *lpszFormat, ...)
 {
-    va_list	 ap;			/* Argument pointer */
+	va_list ap; /* Argument pointer */
 	va_start(ap, lpszFormat);
 	_xpprintf(&lpszFormat, ap);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void	xpprintf(int level, const char* lpszFormat, ...)
+void xpprintf(int level, const char *lpszFormat, ...)
 {
-    va_list	 ap;			/* Argument pointer */
+	va_list ap; /* Argument pointer */
 	va_start(ap, lpszFormat);
 	if (level <= logLevel)
 		_xpprintf(&lpszFormat, ap);
@@ -272,28 +271,30 @@ BOOL WaitWithMessageLoop(HANDLE hEvent)
 	DWORD dwRet;
 	MSG msg;
 
-	while(1)
+	while (1)
 	{
-		dwRet = MsgWaitForMultipleObjects( 1,    // One event to wait for
-		       &hEvent,        // The array of events
-		       FALSE,          // Wait for 1 event
-		       INFINITE,       // Timeout value
-		       QS_ALLINPUT);   // Any message wakes up
-		if(dwRet == WAIT_OBJECT_0)
+		dwRet = MsgWaitForMultipleObjects(1,			// One event to wait for
+										  &hEvent,		// The array of events
+										  FALSE,		// Wait for 1 event
+										  INFINITE,		// Timeout value
+										  QS_ALLINPUT); // Any message wakes up
+		if (dwRet == WAIT_OBJECT_0)
 		{
-		  // The event was signaled, return
+			// The event was signaled, return
 			return TRUE;
-		} else if(dwRet == WAIT_OBJECT_0 + 1)
+		}
+		else if (dwRet == WAIT_OBJECT_0 + 1)
 		{
-		  // There is a window message available. Dispatch it.
-			while(PeekMessage(&msg,NULL,0,0,PM_REMOVE))
+			// There is a window message available. Dispatch it.
+			while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
 			{
 				TranslateMessage(&msg);
 				DispatchMessage(&msg);
 			}
-		} else
+		}
+		else
 		{
-		  // Something else happened. Return.
+			// Something else happened. Return.
 			return FALSE;
 		}
 	}
