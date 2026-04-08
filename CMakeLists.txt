@@ -226,6 +226,7 @@ if(XPILOT5_BUILD_CONTROL AND FLTK_FOUND)
                 "${XPILOT5_SRC_DIR}/serverlib"
                 "${XPILOT5_GENERATED_DIR}"
                 ${X11_INCLUDE_DIR}
+                ${FLTK_INCLUDE_DIR}
         )
 
         target_link_libraries(xpilot
@@ -233,12 +234,8 @@ if(XPILOT5_BUILD_CONTROL AND FLTK_FOUND)
                 xpserverlib
                 xpcommon
                 ${X11_LIBRARIES}
-                FLTK::FLTK
+                ${FLTK_LIBRARIES}
         )
-
-        if(TARGET FLTK::FLTK_IMAGES)
-            target_link_libraries(xpilot PRIVATE FLTK::FLTK_IMAGES)
-        endif()
 
         if(PNG_FOUND)
             target_link_libraries(xpilot PRIVATE PNG::PNG)
