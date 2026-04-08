@@ -227,7 +227,7 @@ void HttpScore::TokenSubst(String s)
 	// Trace("Substituting: \"%s\"\n", (PCSTR)s);
 	ObjList opts;
 	char *paren;
-	if ((paren = strchr(s, '?')) != NULL)
+	if ((paren = (char *)strchr(s, '?')) != NULL)
 	{
 		*paren = '\0';
 		String sopts;
@@ -530,7 +530,7 @@ void HttpScore::DoCommandConfig()
 
 	/////////////////////////
 	printf("<TR><TD>XPilot server port</TD><TD><INPUT TYPE=text NAME=%s size=20 value=%d></TD>\n",
-		   s_xpPort, (PCSTR)theApp.cfg.xpServerPort);
+		   s_xpPort, theApp.cfg.xpServerPort);
 	if (helpText)
 		printf("<TD>The UDP port that the XPilot server is running on. "
 			   " Usually <I>15345</I> is good."

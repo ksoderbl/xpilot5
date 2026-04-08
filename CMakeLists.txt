@@ -199,6 +199,12 @@ if(XPILOT5_BUILD_SCORESERVER)
         "${XPILOT5_SRC_DIR}/scoreserver/*.cpp"
     )
 
+    if(NOT WIN32)
+        list(REMOVE_ITEM XP_SCORESERVER_CPP
+            "${XPILOT5_SRC_DIR}/scoreserver/ScoreServerW32.cpp"
+        )
+    endif()
+
     if(XP_SCORESERVER_CPP)
         add_executable(xpscoreserver ${XP_SCORESERVER_CPP})
 

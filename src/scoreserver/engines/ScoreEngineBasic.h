@@ -11,7 +11,7 @@
  *      Jarrod Miller        <jarrod@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -76,97 +76,101 @@
  *
  */
 
-
-
-#ifndef	_SCOREENGINEBASIC_H_
-#define	_SCOREENGINEBASIC_H_
+#ifndef _SCOREENGINEBASIC_H_
+#define _SCOREENGINEBASIC_H_
 
 #include "ScoreEngine.h"
 
-const int SEMaxPlayers = 1000;	// artificial limit so we don't fill the guy's computer
+const int SEMaxPlayers = 1000; // artificial limit so we don't fill the guy's computer
 
 // Define one player entry into the database
-#define	SEBPlayerSUPERCLASS	SEPlayer
+#define SEBPlayerSUPERCLASS SEPlayer
 class SEBPlayer : public SEBPlayerSUPERCLASS
 {
 public:
-	SEBPlayer() { score = 0; kills = 0; deaths = 0; sessions = 0; playTime = 0;
-				  lastVisit = 0; isPlaying = false; playerType = PlayerHuman; }
-	virtual	bool	Sort(ObjSortable* other, int priSort = 0, int secSort = 0);
-	virtual	double	GetRating();
+	SEBPlayer()
+	{
+		score = 0;
+		kills = 0;
+		deaths = 0;
+		sessions = 0;
+		playTime = 0;
+		lastVisit = 0;
+		isPlaying = false;
+		playerType = PlayerHuman;
+	}
+	virtual bool Sort(ObjSortable *other, int priSort = 0, int secSort = 0);
+	virtual double GetRating();
 
-	DFLOAT	score;
-	int		kills;
-	int		deaths;
-	int		sessions;
-	time_t	playTime;
-	time_t	lastVisit;		// actually last event
+	DFLOAT score;
+	int kills;
+	int deaths;
+	int sessions;
+	time_t playTime;
+	time_t lastVisit; // actually last event
 
 	// Not persistent
-	time_t	startTime;		// time he started this session
+	time_t startTime; // time he started this session
 };
 
 class ScoreEngineCfg;
 class ScoreEngineBasicCfg;
 
-#define	ScoreEngineBasicSUPERCLASS	ScoreEngine
+#define ScoreEngineBasicSUPERCLASS ScoreEngine
 class ScoreEngineBasic : public ScoreEngineBasicSUPERCLASS
 {
 public:
-	ScoreEngineBasic(ScoreEngineCfg* cfg);
+	ScoreEngineBasic(ScoreEngineCfg *cfg);
 	virtual ~ScoreEngineBasic();
 
-	virtual PCSTR	GetTitle() { return(title); }
-	virtual PCSTR	GetDescription() { return(description); }
+	virtual PCSTR GetTitle() { return (title); }
+	virtual PCSTR GetDescription() { return (description); }
 
-	static	PCSTR			name;
-	static	PCSTR			title;
-	static	PCSTR			description;
-	static	ScoreEngineCfg*	Install();
+	static PCSTR name;
+	static PCSTR title;
+	static PCSTR description;
+	static ScoreEngineCfg *Install();
 
+	SEBPlayer *FindPlayer(PCSTR nick, PlayerType pt);
 
-	SEBPlayer* ScoreEngineBasic::FindPlayer(PCSTR nick, PlayerType pt);
-
-// General ScoreServer functions
+	// General ScoreServer functions
 protected:
 	virtual void Startup();
-	virtual	void Shutdown();
+	virtual void Shutdown();
 	virtual void TimerTick();
 
-// Web score engine administration functions
-	virtual	bool OnAdminPrintTop(HttpScore* http);
-	virtual	bool OnAdminPrintTable(HttpScore* http);
-	virtual	bool OnAdminSubmit(HttpScore* http);
+	// Web score engine administration functions
+	virtual bool OnAdminPrintTop(HttpScore *http);
+	virtual bool OnAdminPrintTable(HttpScore *http);
+	virtual bool OnAdminSubmit(HttpScore *http);
 
-// Network functions
+	// Network functions
 protected:
-	virtual bool GetInitialScore(PCSTR nick, PlayerType pt, uint& cookie,
-								 DFLOAT& score, int& kills, int& deaths);
+	virtual bool GetInitialScore(PCSTR nick, PlayerType pt, uint &cookie,
+								 DFLOAT &score, int &kills, int &deaths);
 	virtual bool SetPlayerValues(PCSTR nick, PlayerType pt, uint cookie,
-								 DFLOAT  score, int  kills, int  deaths);
+								 DFLOAT score, int kills, int deaths);
 	virtual void ReceivePlayerEvent(PCSTR name, PlayerType pt, ScorePlayerEvent spe,
 									PCSTR real, PCSTR host, PCSTR addr, uint cookie);
 	virtual void ReceiveScoreEvent(PCSTR killer, PlayerType ptr, DFLOAT wscore,
-								   PCSTR killee, PlayerType pte, DFLOAT lscore, 
+								   PCSTR killee, PlayerType pte, DFLOAT lscore,
 								   ScoreType st);
 	virtual void ReceiveGetRanks(bool onOff);
 
 	// tell everyone if a player's rank has changed
-	void	SendChangedRankMessage(PCSTR nick, PlayerType pt);
+	void SendChangedRankMessage(PCSTR nick, PlayerType pt);
 
-	
-	void	SendAllPlayingRanks();		// send the ranks of eveyone playing
-	void	SendRank(SEBPlayer* pl);	// send one player's rank to the server.
+	void SendAllPlayingRanks();	  // send the ranks of eveyone playing
+	void SendRank(SEBPlayer *pl); // send one player's rank to the server.
 
-// Http accessor functions
+	// Http accessor functions
 protected:
-	virtual String GetValue(SEPlayer* pl, PCSTR type, const ObjList& opts);
+	virtual String GetValue(SEPlayer *pl, PCSTR type, const ObjList &opts);
 
-	SEPlayerList	rankList;
+	SEPlayerList rankList;
 
 private:
-	ScoreEngineBasicCfg*	cfg;
-
+	ScoreEngineBasicCfg *cfg;
 };
 
-#endif	// _SCOREENGINEBASE_H_
+#endif // _SCOREENGINEBASE_H_

@@ -11,7 +11,7 @@
  *      Jarrod Miller        <jarrod@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -126,13 +126,13 @@
 #include "StdAfx.h"
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-#	include <windows.h>
-#	include <direct.h>
+#include <windows.h>
+#include <direct.h>
 #else
-#	include <unistd.h>
-#	include <stdlib.h>
-#	include <string.h>
-#	include <errno.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #endif
 
 #include "portability.h"
@@ -152,41 +152,41 @@
 #include "NetServerScoreServer.h"
 #include "ConnectionLocalCtl.h"
 
-ScoreServer	theApp;		// The one and only ScoreServer
-NetServer*	netServer;
+ScoreServer theApp; // The one and only ScoreServer
+NetServer *netServer;
 
-static Sock		localContactSocket;
-static Sockbuf	localContactBuf;
+static Sock localContactSocket;
+static Sockbuf localContactBuf;
 
 ///////////////////////////////////////////////////////////////////////////////
 // XML support
-PCSTR	scoreServerCfgFileName = "ScoreServerCfg.xml";
-#define	xarOBJECT	ScoreServer
+PCSTR scoreServerCfgFileName = "ScoreServerCfg.xml";
+#define xarOBJECT ScoreServer
 xarDECLARES;
 
 ///////////////////////////////////////////////////////////////////////////////
 // Server Options initialization for XPScoreServer.
 // Each application that uses a ServerOptions must include the init.cpp.h
 // and provide a ServerOptionFactory
-#define	HASTUNER		0
-#define	WANTHELPTEXT	0
-#define	WANTLABELS		0
+#define HASTUNER 0
+#define WANTHELPTEXT 0
+#define WANTLABELS 0
 #include "ServerOptions.init.cpp.h"
 
-ServerOption*	ServerOptionFactory(ServerOptions* _parent,
-				 PCSTR _name, PCSTR _altname, PCSTR _label,
-				 int _length, ValType _valType,
-				 PCSTR _defval,
-				 int _row, int _col, int _sheet, int _visibleto,
-				 TunerFunc	_tuner,
-				 PCSTR _help)
+ServerOption *ServerOptionFactory(ServerOptions *_parent,
+								  PCSTR _name, PCSTR _altname, PCSTR _label,
+								  int _length, ValType _valType,
+								  PCSTR _defval,
+								  int _row, int _col, int _sheet, int _visibleto,
+								  TunerFunc _tuner,
+								  PCSTR _help)
 {
-	return(new ServerOption(_parent,
-				_name, _altname, _label, _length, _valType,
-				_defval,
-				_row, _col, _sheet, _visibleto,
-				_tuner,
-				_help));
+	return (new ServerOption(_parent,
+							 _name, _altname, _label, _length, _valType,
+							 _defval,
+							 _row, _col, _sheet, _visibleto,
+							 _tuner,
+							 _help));
 }
 ///////////////////////////////////////////////////////////////////////////////
 ScoreServer::ScoreServer()
@@ -204,18 +204,17 @@ void ScoreServer::Startup()
 	selector.Init();
 	LoadCfg();
 	logLevel = cfg.logLevel;
-	
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
 	if (cfg.window.right > cfg.window.left && cfg.window.bottom > cfg.window.top)
 	{
 		MoveWindow(GetCfg()->hWnd, cfg.window.left, cfg.window.top,
-			cfg.window.right - cfg.window.left, cfg.window.bottom - cfg.window.top,
-			TRUE);
+				   cfg.window.right - cfg.window.left, cfg.window.bottom - cfg.window.top,
+				   TRUE);
 	}
 #endif
 
-#ifndef	NOTRANDOM
+#ifndef NOTRANDOM
 	srand(time((time_t *)0) * GetProcessId());
 	seedMT(time((time_t *)0) * GetProcessId());
 #else
@@ -244,29 +243,28 @@ void ScoreServer::Startup()
 
 	// I'm not sure if we'll ever need a ServerOptions.
 	// I thought we might want the score multipliers some day.
-	ServerOptions* sos = new ServerOptions;
-	delete sos->mapData;		// we don't need no stinky 9MB map blocks array
+	ServerOptions *sos = new ServerOptions;
+	delete sos->mapData; // we don't need no stinky 9MB map blocks array
 	sos->mapData = NULL;
 
 	netClient->SetServerOptions(sos);
-//	netClient->SetFirewallPortList((FirewallPortList&)netClient->sos->firewallPortList->GetList());
+	//	netClient->SetFirewallPortList((FirewallPortList&)netClient->sos->firewallPortList->GetList());
 	netList.Add(netClient);
 
-
-//#ifdef	CONNECTTOSERVER		// development may not want to connect when working on this module
+	// #ifdef	CONNECTTOSERVER		// development may not want to connect when working on this module
 	if (netClient->Connect(cfg.xpServerName, cfg.xpServerPort, cfg.xpServerPasswd))
 	{
 		netClient->SendWebInfo(cfg.webHost, cfg.webPort, cfg.webMsg);
 		netClient->SendWantPlayMessages(cfg.wantPlayMessages);
 	}
-//#endif	// CONNECTTOSERVER
+	// #endif	// CONNECTTOSERVER
 
-	HttpListen* n = new HttpListen;
+	HttpListen *n = new HttpListen;
 	netList.Add(n);
 
 	netClient->Download();
 
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 	if (cfg.windowMode == 1)
 	{
 		ShowWindow(GetCfg()->hWnd, SC_MINIMIZE);
@@ -291,18 +289,17 @@ void ScoreServer::Shutdown()
 /////////////////////////////////////////////////////////////////////////////
 void ScoreServer::XMLStartHandler(void *data, const char *el, const char **attr)
 {
-	ScoreServer* d = (ScoreServer*)data;
-		TRACEXML(
-			TRACE("ScoreServer: start: %s ", el);
-			for (int i=0; attr[i] != NULL; i++)
-				TRACE("attr[%d]=%s ", i, attr[i]);
-			TRACE("\n");
-		)
+	ScoreServer *d = (ScoreServer *)data;
+	TRACEXML(
+		TRACE("ScoreServer: start: %s ", el);
+		for (int i = 0; attr[i] != NULL; i++)
+			TRACE("attr[%d]=%s ", i, attr[i]);
+		TRACE("\n");)
 	if (xarMatchToken(ScoreServerCfg))
 		d->cfg.SetXMLParseHandlers(d->xmlp, d->XMLStartHandler, d->XMLEndHandler);
 
-//	if (xarMatchToken(BuckoPicNodes))	// other types in this file?
-//		node::SetXMLParseHandlers(d->xmlp, d->XMLStartHandler, d->XMLEndHandler);
+	//	if (xarMatchToken(BuckoPicNodes))	// other types in this file?
+	//		node::SetXMLParseHandlers(d->xmlp, d->XMLStartHandler, d->XMLEndHandler);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -314,11 +311,11 @@ void ScoreServer::XMLEndHandler(void *data, const char *el)
 ///////////////////////////////////////////////////////////////////////////////
 void ScoreServer::LoadCfg()
 {
-	ulong	fsize;
-	ulong	read;
-	Archive	ar;
+	ulong fsize;
+	ulong read;
+	Archive ar;
 
-	String	cs;
+	String cs;
 	cs = GetScoreServerDirectory();
 	cs += scoreServerCfgFileName;
 	ar.SetFileName(cs);
@@ -335,9 +332,9 @@ void ScoreServer::LoadCfg()
 	if (!ret)
 	{
 		xpprintf("%sError parsing %s at line %d:\n%s\n", showtime(),
-					scoreServerCfgFileName,
-					XML_GetCurrentLineNumber(xmlp),
-					XML_ErrorString(XML_GetErrorCode(xmlp)));
+				 scoreServerCfgFileName,
+				 XML_GetCurrentLineNumber(xmlp),
+				 XML_ErrorString(XML_GetErrorCode(xmlp)));
 	}
 	XML_ParserFree(xmlp);
 }
@@ -345,8 +342,8 @@ void ScoreServer::LoadCfg()
 ///////////////////////////////////////////////////////////////////////////////
 void ScoreServer::SaveCfg()
 {
-	XMLArchive	xar;
-	String	cs;
+	XMLArchive xar;
+	String cs;
 	cs = GetScoreServerDirectory();
 	cs += scoreServerCfgFileName;
 	xar.SetFileName(cs);
@@ -360,16 +357,16 @@ void ScoreServer::SaveCfg()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ScoreServer::XMLOut(XMLArchive& xar)
+void ScoreServer::XMLOut(XMLArchive &xar)
 {
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-String	ScoreServer::GetScoreServerDirectory()
+String ScoreServer::GetScoreServerDirectory()
 {
-	String	s;
+	String s;
 	s = Conf_vardir();
-	return(s);
+	return (s);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -393,17 +390,17 @@ void ScoreServer::StartScoreEngine()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ScoreServer::ErrHandler(void* myThis, ErrMsgType emt, PCSTR ctl, ...)
+void ScoreServer::ErrHandler(void *myThis, ErrMsgType emt, PCSTR ctl, ...)
 {
-	ScoreServer* ss = (ScoreServer*)myThis;
-    char u[1001];
+	ScoreServer *ss = (ScoreServer *)myThis;
+	char u[1001];
 	va_list marker;
 
-    // Figure through the extra arguments.
+	// Figure through the extra arguments.
 	strcpy(u, showtime());
 	va_start(marker, ctl);
 	vsnprintf(&u[strlen(u)], 1000, ctl, marker);
-    va_end(marker);
+	va_end(marker);
 	strcat(u, "\n");
 
 	xpprintf(ErrMsgTypeToLogLevel(emt), u);
@@ -411,11 +408,11 @@ void ScoreServer::ErrHandler(void* myThis, ErrMsgType emt, PCSTR ctl, ...)
 
 ///////////////////////////////////////////////////////////////////////////////
 void ScoreServer::TimerTick()
-{ 
-	netList.TimerTick(); 
+{
+	netList.TimerTick();
 	netClient->TimerTick();
 	scoreEngine->TimerTick();
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 	netServer->Sched();
 #endif
 	netServer->mainLoops++;
@@ -431,12 +428,13 @@ void ScoreServer::UdpSelected()
 ///////////////////////////////////////////////////////////////////////////////
 void WritePidFile()
 {
-#ifdef	_UNIX
-	pid_t	myPid;
+#ifdef _UNIX
+	pid_t myPid;
 	myPid = getpid();
-	PCSTR	s = VARRUN;
-	String	f;
-	FILE*	fp;
+	// PCSTR	s = VARRUN;
+	PCSTR s = "/var/run";
+	String f;
+	FILE *fp;
 	f.printf("%s/%s.pid", (PCSTR)s, GetCfg()->appname);
 	if (!(fp = fopen(f, "w")))
 	{
@@ -453,16 +451,16 @@ void WritePidFile()
 ///////////////////////////////////////////////////////////////////////////////
 void ScoreServer::ReceiveGetScore(PCSTR nick, PlayerType pt, uint cookie)
 {
-	DFLOAT	score;
-	int		kills;
-	int		deaths;
+	DFLOAT score;
+	int kills;
+	int deaths;
 
 	scoreEngine->GetInitialScore(nick, pt, cookie, score, kills, deaths);
 	netClient->SendScore(nick, pt, cookie, score, kills, deaths);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ScoreServer::ReceiveSetScore(PCSTR nick, PlayerType pt, DFLOAT score, 
+void ScoreServer::ReceiveSetScore(PCSTR nick, PlayerType pt, DFLOAT score,
 								  int kills, int deaths, uint cookie)
 {
 	scoreEngine->SetPlayerValues(nick, pt, cookie, score, kills, deaths);
@@ -477,7 +475,7 @@ void ScoreServer::ReceivePlayerEvent(PCSTR name, PlayerType pt, ScorePlayerEvent
 
 ///////////////////////////////////////////////////////////////////////////////
 void ScoreServer::ReceiveScoreEvent(PCSTR killer, PlayerType ptr, DFLOAT wscore,
-									PCSTR killee, PlayerType pte, DFLOAT lscore, 
+									PCSTR killee, PlayerType pte, DFLOAT lscore,
 									ScoreType st)
 {
 	scoreEngine->ReceiveScoreEvent(killer, ptr, wscore, killee, pte, lscore, st);
@@ -504,5 +502,5 @@ void ScoreServer::SendPlayerRank(PCSTR player, PlayerType pt, int rank, DFLOAT r
 	if (!netClient || !sendRanks)
 		return;
 	netClient->SendPlayerRank(player, pt, rank, rate);
-	//D(xpprintf("SendPlayerRank: %s, %d %6.2f\n", player, rank, rate);)
+	// D(xpprintf("SendPlayerRank: %s, %d %6.2f\n", player, rank, rate);)
 }

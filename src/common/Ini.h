@@ -5,7 +5,7 @@
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Dick Balaska         <dick@xpilot.org>
@@ -30,7 +30,7 @@
  * No need to duplicate a list of 30ish identical attributes.
  * (Specifically, the inet ServerListCfg and the private ServerListCfg).
  * So, given an attribute of "ColumnMap" and a prefix of "inet",
- * the option is mapped to ColumnMap, but in the file it is stored 
+ * the option is mapped to ColumnMap, but in the file it is stored
  * as "inetColumnMap".
  *
  * Later, i wanted a slightly different attribute.  The PrivateServerList
@@ -76,16 +76,16 @@
  * Break Ini up into base class Ini and subclass IniClient.
  *
  */
-#ifndef	_INI_H_
-#define	_INI_H_
+#ifndef _INI_H_
+#define _INI_H_
 
 #include <stdio.h>
 
 #if defined(_UNIX) || defined(_CYGWIN)
-# include <X11/Xlib.h>
-# include <X11/Xos.h>
-# include <X11/Xutil.h>
-# include <X11/Xresource.h>
+#include <X11/Xlib.h>
+#include <X11/Xos.h>
+#include <X11/Xutil.h>
+#include <X11/Xresource.h>
 #endif
 
 #include "portability.h"
@@ -94,23 +94,22 @@
 #include "talk.h"
 #include "cstring.h"
 
-
-#define MAX_VISUAL_NAME	12
+#define MAX_VISUAL_NAME 12
 
 #ifndef PATH_MAX
-#define PATH_MAX	1023
+#define PATH_MAX 1023
 #endif
 
-class Option {
+class Option
+{
 public:
-    PCSTR		name;		/* option name */
-    PCSTR		noArg;		/* value for non-argument options */
-    PCSTR		fallback;	/* default value */
-    keys_t		key;		/* key if not KEY_DUMMY */
-    PCSTR		help;		/* user help (multiline) */
-    unsigned	hash;		/* option name hashed. */
+	PCSTR name;		/* option name */
+	PCSTR noArg;	/* value for non-argument options */
+	PCSTR fallback; /* default value */
+	keys_t key;		/* key if not KEY_DUMMY */
+	PCSTR help;		/* user help (multiline) */
+	unsigned hash;	/* option name hashed. */
 };
-
 
 class Ini
 {
@@ -118,74 +117,72 @@ public:
 	Ini();
 	~Ini();
 
-	void	SetFileName(PCSTR fname);
-	void	SkipSwitches(int *argcp, char **argvp, int start, int count);
+	void SetFileName(PCSTR fname);
+	void SkipSwitches(int *argcp, char **argvp, int start, int count);
 
+	void SetArgcArgv(int argc, char **argv);
+	void InsertKeyDef(KeySym ks, keys_t key);
+	void DeleteKeyDef(KeySym ks, keys_t key);
 
-	void	SetArgcArgv(int argc, char** argv);
-	void	InsertKeyDef(KeySym ks, keys_t key);
-	void	DeleteKeyDef(KeySym ks, keys_t key);
-
-	int		SaveAll();
-	virtual	void Save(FILE* fp) = 0;
+	int SaveAll();
+	virtual void Save(FILE *fp) = 0;
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-	void	SaveWindowPositions(HWND hWnd);
-	bool	GetWindowPositions(RECT* rect);
+	void SaveWindowPositions(HWND hWnd);
+	bool GetWindowPositions(RECT *rect);
 #endif
 
 public:
-	int			numOptions;
-	Option*		options;
+	int numOptions;
+	Option *options;
 
-	Display*	dpy;				// X thingies
-	Display*	kdpy;
-	char*		myClass;
-	char*		myName;
+	Display *dpy; // X thingies
+	Display *kdpy;
+	const char *myClass;
+	const char *myName;
 #if defined(_UNIX) || defined(_CYGWIN)
-	char		visualName[MAX_VISUAL_NAME];
-	char*		geometry;
+	char visualName[MAX_VISUAL_NAME];
+	char *geometry;
 #endif
 #if defined(_WINDOWS)
-	int		windowMode;		// 0 = normal, 1 = minimized
+	int windowMode; // 0 = normal, 1 = minimized
 #endif
 protected:
-	String	fileName;
-	int		LocateResource(PCSTR resource, char* result, unsigned size, int *index, PCSTR prefix = NULL);
-	int		GetResource(PCSTR resource, char* result, unsigned size, PCSTR prefix = NULL);
-	void	GetResource(PCSTR resource, char* result, unsigned size, int* index, PCSTR prefix = NULL);
-	int		GetStringResource(PCSTR resource, char* result, unsigned size, PCSTR prefix = NULL);
-	int		GetStringResource(PCSTR resource, String* result, PCSTR prefix = NULL);
-//	void	GetShipshapeResource(char** ship_shape);
-//	void	GetIntResource(PCSTR resource, int *result);
-	void	GetIntResource(PCSTR resource, int *result, PCSTR prefix = NULL);
-	void	GetFloatResource(PCSTR resource, DFLOAT* result);
-//	void	GetBoolResource(PCSTR resource, bool* result);
-	void	GetBoolResource(PCSTR resource, bool* result, PCSTR prefix = NULL);
-	void	GetBitResource(PCSTR resource, long *mask, int bit);
-	void	GetFileDefaults(XrmDatabase *rDBptr);
+	String fileName;
+	int LocateResource(PCSTR resource, char *result, unsigned size, int *index, PCSTR prefix = NULL);
+	int GetResource(PCSTR resource, char *result, unsigned size, PCSTR prefix = NULL);
+	void GetResource(PCSTR resource, char *result, unsigned size, int *index, PCSTR prefix = NULL);
+	int GetStringResource(PCSTR resource, char *result, unsigned size, PCSTR prefix = NULL);
+	int GetStringResource(PCSTR resource, String *result, PCSTR prefix = NULL);
+	//	void	GetShipshapeResource(char** ship_shape);
+	//	void	GetIntResource(PCSTR resource, int *result);
+	void GetIntResource(PCSTR resource, int *result, PCSTR prefix = NULL);
+	void GetFloatResource(PCSTR resource, DFLOAT *result);
+	//	void	GetBoolResource(PCSTR resource, bool* result);
+	void GetBoolResource(PCSTR resource, bool *result, PCSTR prefix = NULL);
+	void GetBitResource(PCSTR resource, long *mask, int bit);
+	void GetFileDefaults(XrmDatabase *rDBptr);
 
-//	void	GetXPilotRcFile(char* path, unsigned size);
-	void	SaveResource(FILE* fp, PCSTR resource, PCSTR value);
+	//	void	GetXPilotRcFile(char* path, unsigned size);
+	void SaveResource(FILE *fp, PCSTR resource, PCSTR value);
 
-	void	SaveBool(FILE* fp, PCSTR resource, int value);
-	void	SaveFloat(FILE* fp, PCSTR resource, DFLOAT value);
-	void	SaveInt(FILE* fp, PCSTR resource, int value);
+	void SaveBool(FILE *fp, PCSTR resource, int value);
+	void SaveFloat(FILE *fp, PCSTR resource, DFLOAT value);
+	void SaveInt(FILE *fp, PCSTR resource, int value);
 
-	unsigned	StringHash(PCSTR s);
+	unsigned StringHash(PCSTR s);
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-	void	GetProfileString(PCSTR key,	PCSTR def, char* result, int size);
+	void GetProfileString(PCSTR key, PCSTR def, char *result, int size);
 #else
-	int		Xpilotrc_add(char *line);
+	int Xpilotrc_add(char *line);
 #endif
-	int				Argc;
-	char**			Argv;
-	XrmDatabase		curDB;
-
+	int Argc;
+	char **Argv;
+	XrmDatabase curDB;
 };
 
-//extern	Ini	ini;	// each app has one instance of an Ini
+// extern	Ini	ini;	// each app has one instance of an Ini
 
 extern PCSTR s_Settings;
 extern PCSTR s_L;
@@ -194,4 +191,4 @@ extern PCSTR s_R;
 extern PCSTR s_B;
 extern PCSTR s_windowMode;
 
-#endif		// _INI_H_
+#endif // _INI_H_
