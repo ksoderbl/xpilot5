@@ -52,10 +52,10 @@
 
 #if defined(_WINDOWS)
 #include <windows.h>
-#	ifdef	_XPILOTNTSERVER_
-#		include "../server/NT/winServer.h"
-#	endif
-	static void Win_show_error(char *errmsg, bool msgBox = false);
+#ifdef _XPILOTNTSERVER_
+#include "../server/NT/winServer.h"
+#endif
+static void Win_show_error(char *errmsg, bool msgBox = false);
 #endif
 
 #include "version.h"
@@ -66,22 +66,19 @@
 #include "commonproto.h"
 #include "cstring.h"
 
-
 #undef HAVE_STDARG
 #undef HAVE_VARARG
 #if defined(_UNIX) || defined(_CYGWIN)
-# if (defined(__STDC__) && !defined(__sun__) || defined(__cplusplus))
-#  define HAVE_STDARG 1
-# else
-#  define HAVE_VARARG 1
-# endif
+#if (defined(__STDC__) && !defined(__sun__) || defined(__cplusplus))
+#define HAVE_STDARG 1
+#else
+#define HAVE_VARARG 1
 #endif
-
+#endif
 
 char error_version[] = VERSION;
 
 extern const char *showtime(void);
-
 
 /*
  * This file defines two entry points:
@@ -91,20 +88,16 @@ extern const char *showtime(void);
  * error()		- perror() with printf functionality.
  */
 
-
-
 /*
  * File local static data.
  */
-#define	MAX_PROG_LENGTH	32
-static char		progname[MAX_PROG_LENGTH];
+#define MAX_PROG_LENGTH 32
+static char progname[MAX_PROG_LENGTH];
 
-
-
-static const char* prog_basename(const char *prog)
+static const char *prog_basename(const char *prog)
 {
 #ifndef _WINDOWS
-    char *p;
+    const char *p;
 
     p = strrchr(prog, '/');
 
@@ -114,18 +107,15 @@ static const char* prog_basename(const char *prog)
 #endif
 }
 
-
 /*
  * Functions.
  */
 void init_error(const char *prog)
 {
-    const char *p = prog_basename(prog);   /* Beautify arv[0] */
+    const char *p = prog_basename(prog); /* Beautify arv[0] */
 
     strlcpy(progname, p, MAX_PROG_LENGTH);
 }
-
-
 
 #if HAVE_STDARG
 /*
@@ -133,19 +123,21 @@ void init_error(const char *prog)
  */
 void error(const char *fmt, ...)
 {
-    va_list	 ap;
-    int		 e = errno;
+    va_list ap;
+    int e = errno;
 
     va_start(ap, fmt);
 
-    if (progname[0] != '\0') {
-	fprintf(stderr, "%s: ", progname);
+    if (progname[0] != '\0')
+    {
+        fprintf(stderr, "%s: ", progname);
     }
 
     vfprintf(stderr, fmt, ap);
 
-    if (e != 0) {
-	fprintf(stderr, ": (%s)", strerror(e));
+    if (e != 0)
+    {
+        fprintf(stderr, ": (%s)", strerror(e));
     }
     fprintf(stderr, "\n");
 
@@ -154,20 +146,22 @@ void error(const char *fmt, ...)
 
 void warn(const char *fmt, ...)
 {
-    int		len;
-    va_list	ap;
+    int len;
+    va_list ap;
 
     va_start(ap, fmt);
 
-    if (progname[0] != '\0') {
-	fprintf(stderr, "%s: ", progname);
+    if (progname[0] != '\0')
+    {
+        fprintf(stderr, "%s: ", progname);
     }
 
     vfprintf(stderr, fmt, ap);
 
     len = strlen(fmt);
-    if (len == 0 || fmt[len - 1] != '\n') {
-	fprintf(stderr, "\n");
+    if (len == 0 || fmt[len - 1] != '\n')
+    {
+        fprintf(stderr, "\n");
     }
 
     va_end(ap);
@@ -175,12 +169,13 @@ void warn(const char *fmt, ...)
 
 void fatal(const char *fmt, ...)
 {
-    va_list	 ap;
+    va_list ap;
 
     va_start(ap, fmt);
 
-    if (progname[0] != '\0') {
-	fprintf(stderr, "%s: ", progname);
+    if (progname[0] != '\0')
+    {
+        fprintf(stderr, "%s: ", progname);
     }
 
     vfprintf(stderr, fmt, ap);
@@ -194,12 +189,13 @@ void fatal(const char *fmt, ...)
 
 void dumpcore(const char *fmt, ...)
 {
-    va_list	 ap;
+    va_list ap;
 
     va_start(ap, fmt);
 
-    if (progname[0] != '\0') {
-	fprintf(stderr, "%s: ", progname);
+    if (progname[0] != '\0')
+    {
+        fprintf(stderr, "%s: ", progname);
     }
 
     vfprintf(stderr, fmt, ap);
@@ -216,29 +212,29 @@ void dumpcore(const char *fmt, ...)
 #if defined(_WINDOWS) && !defined(_CYGWIN)
 static void Win_show_error(char *s, bool msgBox)
 {
-//    IFWINDOWS( Trace("Error: %s\n", s); )
-	if (msgBox)
-	{
-		MessageBox(NULL, s, "Error", MB_OK | MB_TASKMODAL);
-//		return;
-	}
+    //    IFWINDOWS( Trace("Error: %s\n", s); )
+    if (msgBox)
+    {
+        MessageBox(NULL, s, "Error", MB_OK | MB_TASKMODAL);
+        //		return;
+    }
 
-	/* putting up a message box on the server is a bad thing.
-	   It kinda halts the server, which is a bad thing to do for
-	   the simple info messages (nick in use) that call this routine
-	*/
-	xpprintf("%s %s\n", showtime(), s);
+    /* putting up a message box on the server is a bad thing.
+       It kinda halts the server, which is a bad thing to do for
+       the simple info messages (nick in use) that call this routine
+    */
+    xpprintf("%s %s\n", showtime(), s);
 }
 
-#ifdef	_DEBUG
-#define	PAUSEONERROR	true
+#ifdef _DEBUG
+#define PAUSEONERROR true
 #else
-#define	PAUSEONERROR	false
+#define PAUSEONERROR false
 #endif
 void error(const char *fmt, ...)
 {
-    va_list	ap;
-    char	s[512];
+    va_list ap;
+    char s[512];
 
     va_start(ap, fmt);
 
@@ -251,8 +247,8 @@ void error(const char *fmt, ...)
 
 void warn(const char *fmt, ...)
 {
-    va_list	ap;
-    char	s[512];
+    va_list ap;
+    char s[512];
 
     va_start(ap, fmt);
 
@@ -265,8 +261,8 @@ void warn(const char *fmt, ...)
 
 void fatal(const char *fmt, ...)
 {
-    va_list	ap;
-    char	s[512];
+    va_list ap;
+    char s[512];
 
     va_start(ap, fmt);
 
@@ -281,8 +277,8 @@ void fatal(const char *fmt, ...)
 
 void dumpcore(const char *fmt, ...)
 {
-    va_list	ap;
-    char	s[512];
+    va_list ap;
+    char s[512];
 
     va_start(ap, fmt);
 
@@ -298,8 +294,8 @@ void dumpcore(const char *fmt, ...)
 #if defined(_WINDOWS) && !defined(_CYGWIN)
 void WinTrace(const char *fmt, ...)
 {
-    va_list	ap;
-    char	s[512];
+    va_list ap;
+    char s[512];
 
     va_start(ap, fmt);
     vsprintf(s, fmt, ap);
