@@ -1,25 +1,25 @@
 /*
-* XPilotedit, the cross platform map editor for XPilot.  Copyright (C) 2001 by
-*
-*      The XPilot Authors           <xpilot@xpilot.org>
-*
-* This program is free software; you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation; either version 2 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-*
-* See the file COPYRIGHT.TXT for current copyright information.
-*
-*/
+ * XPilotedit, the cross platform map editor for XPilot.  Copyright (C) 2001 by
+ *
+ *      The XPilot Authors           <xpilot@xpilot.org>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ *
+ * See the file COPYRIGHT.TXT for current copyright information.
+ *
+ */
 /*
  * $Log: ServerOption.cpp,v $
  * Revision 1.24  2004/05/23 23:52:07  dick
@@ -121,7 +121,7 @@
  */
 #include "StdAfx.h"
 
-#include <string.h>		// NULL on Windows
+#include <string.h> // NULL on Windows
 #include <stdlib.h>
 #include <ctype.h>
 #include "../common/config.h"
@@ -131,17 +131,17 @@
 #include "ServerOptions.h"
 
 ///////////////////////////////////////////////////////////////////////////////
-ServerOption::ServerOption(ServerOptions* _parent,
+ServerOption::ServerOption(ServerOptions *_parent,
 						   PCSTR _name, PCSTR _altname, PCSTR _label,
 						   int _length, ValType _valType,
 						   PCSTR _defval,
-						   int _row, int _column, int _sheet, int _visibleto, 
+						   int _row, int _column, int _sheet, int _visibleto,
 						   TunerFunc _tuner,
 						   PCSTR _help)
 {
 	listeners = NULL;
 	listenerCount = 0;
-//	tuner = NULL;
+	//	tuner = NULL;
 
 	parent = _parent;
 	name = _name;
@@ -149,7 +149,7 @@ ServerOption::ServerOption(ServerOptions* _parent,
 	label = _label;
 	tuner = _tuner;
 
-//	length = _length;
+	//	length = _length;
 	valType = _valType;
 	row = _row;
 	column = _column;
@@ -173,15 +173,15 @@ ServerOption::~ServerOption()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-ServerOptionBlocks::ServerOptionBlocks(ServerOptions* parent, 
+ServerOptionBlocks::ServerOptionBlocks(ServerOptions *parent,
 									   PCSTR n, PCSTR an, PCSTR l,
 									   int len,
 									   PCSTR def, int r, int c, int s,
 									   int vis,
 									   TunerFunc _tuner)
-                : ServerOption(parent, n, an, l, len, valVoid, def, r, c, s, vis, _tuner)
+	: ServerOption(parent, n, an, l, len, valVoid, def, r, c, s, vis, _tuner)
 {
-        ;
+	;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -212,7 +212,7 @@ void ServerOption::Set(PCSTR s)
 		varInt = atoi(s) * parent->GetFPS();
 		break;
 	case valVoid:
-		break;		// do nothing
+		break; // do nothing
 	default:
 		xpprintf("BUG: unhandled varType in ServerOption::operator=(PCSTR) for %s\n", name);
 	}
@@ -220,7 +220,7 @@ void ServerOption::Set(PCSTR s)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ServerOption::Set(const String& s)
+void ServerOption::Set(const String &s)
 {
 	*this = s.s;
 }
@@ -303,17 +303,17 @@ void ServerOption::Set(const double d)
 ///////////////////////////////////////////////////////////////////////////////
 void ServerOption::ScanList(PCSTR _s)
 {
-	String	s = _s;
-	String	t;
-	int		min;
-	int		max;
+	String s = _s;
+	String t;
+	int min;
+	int max;
 
 	varList.Empty();
 	while (s.GetLength())
 	{
-		char*	r;
+		char *r;
 		t = s;
-		if (r = strchr(t, ','))
+		if (r = (char *)strchr(t, ','))
 		{
 			*r = '\0';
 			r++;
@@ -321,7 +321,7 @@ void ServerOption::ScanList(PCSTR _s)
 		}
 		else
 			s = "";
-		if (r = strchr(t, '-'))
+		if (r = (char *)strchr(t, '-'))
 		{
 			if (sscanf(t, "%d-%d", &min, &max) != 2)
 				return;
@@ -332,7 +332,7 @@ void ServerOption::ScanList(PCSTR _s)
 				return;
 			max = min;
 		}
-		Range* range = new Range;
+		Range *range = new Range;
 		range->min = min;
 		range->max = max;
 		varList.Add(range);
@@ -340,10 +340,10 @@ void ServerOption::ScanList(PCSTR _s)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ServerOption::GetList(String& value)
+void ServerOption::GetList(String &value)
 {
-	String	s;
-	Obj*	o = varList.GetHead();
+	String s;
+	Obj *o = varList.GetHead();
 	if (!o)
 	{
 		value = "Empty";
@@ -351,7 +351,7 @@ void ServerOption::GetList(String& value)
 	}
 	while (o)
 	{
-		Range* r = (Range*) o;
+		Range *r = (Range *)o;
 		if (value.GetLength())
 			value += ",";
 		if (r->min == r->max)
@@ -364,29 +364,29 @@ void ServerOption::GetList(String& value)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-bool ServerOption::Get(String& value)
+bool ServerOption::Get(String &value)
 {
-    switch (valType)
+	switch (valType)
 	{
-    case valInt:
+	case valInt:
 		value.printf("%d", varInt);
 		break;
-    case valReal:
+	case valReal:
 		value.printf("%g", varDouble);
 		break;
-    case valBool:
+	case valBool:
 		value.printf("%s", varBool ? "yes" : "no");
 		break;
-    case valString:
+	case valString:
 		value.printf("%s", (PCSTR)varString);
 		break;
-    case valSec:
+	case valSec:
 		value.printf("%d", varInt / parent->GetFPS());
 		break;
-    case valPerSec:
+	case valPerSec:
 		value.printf("%g", varDouble * parent->GetFPS());
 		break;
-    case valIPos:
+	case valIPos:
 		value.printf("%d,%d", varIpos.x, varIpos.y);
 		break;
 	case valList:
@@ -396,10 +396,10 @@ bool ServerOption::Get(String& value)
 		value.printf("%s", (PCSTR)varString);
 		break;
 
-    default:
+	default:
 		return false;
-    }
-    return true;
+	}
+	return true;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -407,41 +407,41 @@ String ServerOption::GetString()
 {
 	String s;
 	Get(s);
-	return(s);
+	return (s);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-bool ServerOption::Get(int& value)
+bool ServerOption::Get(int &value)
 {
-    switch (valType)
+	switch (valType)
 	{
-    case valInt:
+	case valInt:
 		value = varInt;
 		break;
-    case valReal:
+	case valReal:
 		value = (int)varDouble;
 		break;
-    case valBool:
+	case valBool:
 		value = varBool;
 		break;
-    case valString:
+	case valString:
 		value = atoi(varString);
 		break;
-    case valSec:
+	case valSec:
 		value = varInt / parent->GetFPS();
 		break;
-/* ... incomplete ...
-    case valPerSec:
-		value.printf(value, "%g", varDouble * parent->GetFPS());
-		break;
-    case valIPos:
-		value.printf(value, "%d, %d", varIpos.x, varIpos.y);
-		break;
-*/
-    default:
+		/* ... incomplete ...
+			case valPerSec:
+				value.printf(value, "%g", varDouble * parent->GetFPS());
+				break;
+			case valIPos:
+				value.printf(value, "%d, %d", varIpos.x, varIpos.y);
+				break;
+		*/
+	default:
 		return false;
-    }
-    return true;
+	}
+	return true;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -449,62 +449,62 @@ int ServerOption::GetInt()
 {
 	int i;
 	Get(i);
-	return(i);
+	return (i);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 int ServerOption::GetSec()
 {
 
-    switch (valType)
+	switch (valType)
 	{
-    case valInt:
-		return(varInt*parent->GetFPS());
-    case valReal:
-		return((int)(varDouble*parent->GetFPS()));
-    case valBool:
-		return(varBool);
-    case valString:
-		return(atoi(varString)*parent->GetFPS());
-    case valSec:
-		return(varInt);
-    default:
+	case valInt:
+		return (varInt * parent->GetFPS());
+	case valReal:
+		return ((int)(varDouble * parent->GetFPS()));
+	case valBool:
+		return (varBool);
+	case valString:
+		return (atoi(varString) * parent->GetFPS());
+	case valSec:
+		return (varInt);
+	default:
 		return false;
 	}
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-bool ServerOption::Get(bool& value)
+bool ServerOption::Get(bool &value)
 {
-    switch (valType)
+	switch (valType)
 	{
-    case valInt:
+	case valInt:
 		value = varInt != 0;
 		break;
-    case valReal:
+	case valReal:
 		value = varDouble != 0.0;
 		break;
-    case valBool:
+	case valBool:
 		value = varBool;
 		break;
-    case valString:
+	case valString:
 		value = atoi(varString) != 0;
 		break;
-/* ... incomplete ...
-    case valSec:
-		value.printf(value, "%d", varInt / parent->GetFPS());
-		break;
-    case valPerSec:
-		value.printf(value, "%g", varDouble * parent->GetFPS());
-		break;
-    case valIPos:
-		value.printf(value, "%d, %d", varIpos.x, varIpos.y);
-		break;
-*/
-    default:
+		/* ... incomplete ...
+			case valSec:
+				value.printf(value, "%d", varInt / parent->GetFPS());
+				break;
+			case valPerSec:
+				value.printf(value, "%g", varDouble * parent->GetFPS());
+				break;
+			case valIPos:
+				value.printf(value, "%d, %d", varIpos.x, varIpos.y);
+				break;
+		*/
+	default:
 		return false;
-    }
-    return true;
+	}
+	return true;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -512,48 +512,48 @@ bool ServerOption::GetBool()
 {
 	bool b;
 	Get(b);
-	return(b);
+	return (b);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-bool ServerOption::Get(double& value)
+bool ServerOption::Get(double &value)
 {
-    switch (valType)
+	switch (valType)
 	{
-    case valInt:
+	case valInt:
 		value = varInt;
 		break;
-    case valReal:
+	case valReal:
 		value = varDouble;
 		break;
-    case valBool:
+	case valBool:
 		value = varBool;
 		break;
-    case valString:
+	case valString:
 		value = atof(varString);
 		break;
-/* ... incomplete ...
-    case valSec:
-		value.printf(value, "%d", varInt / parent->GetFPS());
-		break;
-    case valPerSec:
-		value.printf(value, "%g", varDouble * parent->GetFPS());
-		break;
-    case valIPos:
-		value.printf(value, "%d, %d", varIpos.x, varIpos.y);
-		break;
-*/
-    default:
+		/* ... incomplete ...
+			case valSec:
+				value.printf(value, "%d", varInt / parent->GetFPS());
+				break;
+			case valPerSec:
+				value.printf(value, "%g", varDouble * parent->GetFPS());
+				break;
+			case valIPos:
+				value.printf(value, "%d, %d", varIpos.x, varIpos.y);
+				break;
+		*/
+	default:
 		return false;
-    }
-    return true;
+	}
+	return true;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-bool ServerOption::Get(ipos& ip)
+bool ServerOption::Get(ipos &ip)
 {
 	ip = varIpos;
-	return(true);
+	return (true);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -561,13 +561,13 @@ double ServerOption::GetDouble()
 {
 	double d;
 	Get(d);
-	return(d);
+	return (d);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 void ServerOption::Limit(int lo, int hi)
 {
-	int	val = GetInt();
+	int val = GetInt();
 	LIMIT(val, lo, hi);
 	if (val != GetInt())
 	{
@@ -578,7 +578,7 @@ void ServerOption::Limit(int lo, int hi)
 ///////////////////////////////////////////////////////////////////////////////
 void ServerOption::Limit(double lo, double hi)
 {
-	double	val = GetDouble();
+	double val = GetDouble();
 	LIMIT(val, lo, hi);
 	if (val != GetDouble())
 	{
@@ -591,26 +591,39 @@ void ServerOption::Limit(double lo, double hi)
  * Convert an option origin enumerated constant
  * to a character representation.
  */
-static const char* Origin_name(OptOrigin opt_origin)
+static const char *Origin_name(OptOrigin opt_origin)
 {
-    const char *source;
+	const char *source;
 
-    switch (opt_origin) {
-	case OPT_COMMAND: source = "command line"; break;
-	case OPT_PASSWORD: source = "password file"; break;
-	case OPT_DEFAULTS: source = "defaults file"; break;
-	case OPT_MAP: source = "map file"; break;
-	case OPT_TUNE: source = "tuned file"; break;
-	default: source = "unknown origin"; break;
-    }
+	switch (opt_origin)
+	{
+	case OPT_COMMAND:
+		source = "command line";
+		break;
+	case OPT_PASSWORD:
+		source = "password file";
+		break;
+	case OPT_DEFAULTS:
+		source = "defaults file";
+		break;
+	case OPT_MAP:
+		source = "map file";
+		break;
+	case OPT_TUNE:
+		source = "tuned file";
+		break;
+	default:
+		source = "unknown origin";
+		break;
+	}
 
-    return source;
+	return source;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-String	ServerOption::GetOrigin()
+String ServerOption::GetOrigin()
 {
-	String	s;
+	String s;
 	if (optOrigin & OPT_INIT)
 		s += "INIT";
 	if (optOrigin & OPT_PASSWORD)
@@ -651,43 +664,47 @@ String	ServerOption::GetOrigin()
 	}
 	if (s.IsEmpty())
 		s = "UNKNOWN";
-	return(s);
+	return (s);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 bool ServerOption::Set(PCSTR value, int override, OptOrigin opt_origin)
 {
-    bool	set_ok = FALSE;
+	bool set_ok = FALSE;
 	/* check option description permissions. */
 	if (!((int)optControl & (int)opt_origin))
 	{
 		warn("Not allowed to change option '%s' from %s.",
-		      name, Origin_name(opt_origin));
-		return(false);
+			 name, Origin_name(opt_origin));
+		return (false);
 	}
 
-	switch (opt_origin) {
+	switch (opt_origin)
+	{
 	case OPT_COMMAND:
 		/* command line always overrides */
 		set_ok = TRUE;
 		break;
 
 	case OPT_DEFAULTS:
-		switch (optOrigin) {
+		switch (optOrigin)
+		{
 		case OPT_COMMAND:
 			/* never modify command line arg. */
 			break;
 
 		case OPT_DEFAULTS:
 			/* can't change if previous value has override. */
-			if (!optOverride) {
+			if (!optOverride)
+			{
 				set_ok = TRUE;
 			}
 			break;
 
 		case OPT_MAP:
 			/* defaults file override wins over map. */
-			if (override) {
+			if (override)
+			{
 				set_ok = TRUE;
 			}
 			break;
@@ -707,22 +724,24 @@ bool ServerOption::Set(PCSTR value, int override, OptOrigin opt_origin)
 
 	case OPT_MAP:
 	case OPT_TUNEFILE:
-		switch (optOrigin) {
+		switch (optOrigin)
+		{
 		case OPT_COMMAND:
 			/* never modify command line arg. */
 			break;
 
 		case OPT_DEFAULTS:
 			/* can't change if defaults value has override. */
-			if (!optOverride) {
-			    set_ok = TRUE;
+			if (!optOverride)
+			{
+				set_ok = TRUE;
 			}
 			break;
 
 		case OPT_MAP:
 			/* can't change if previous value has override. */
-			//if (!optOverride) {
-			    set_ok = TRUE;
+			// if (!optOverride) {
+			set_ok = TRUE;
 			//}
 			break;
 
@@ -742,7 +761,8 @@ bool ServerOption::Set(PCSTR value, int override, OptOrigin opt_origin)
 		break;
 
 	case OPT_PASSWORD:
-		switch (optOrigin) {
+		switch (optOrigin)
+		{
 		case OPT_COMMAND:
 			/* never modify command line arg. */
 			break;
@@ -759,7 +779,8 @@ bool ServerOption::Set(PCSTR value, int override, OptOrigin opt_origin)
 
 		case OPT_PASSWORD:
 			/* can't change if previous value has override. */
-			if (!optOverride) {
+			if (!optOverride)
+			{
 				set_ok = TRUE;
 			}
 			break;
@@ -777,14 +798,14 @@ bool ServerOption::Set(PCSTR value, int override, OptOrigin opt_origin)
 		fatal("unknown opt_origin in set value");
 	}
 
-	if (set_ok == TRUE) 
+	if (set_ok == TRUE)
 	{
 		optOverride = override;
 		optOrigin = opt_origin;
 		Set(value);
-		return(true);
+		return (true);
 	}
-	return(false);
+	return (false);
 
 #if 0
 	// DIKSEZ: i don't understand why all this
@@ -823,11 +844,11 @@ bool ServerOption::Set(PCSTR value, int override, OptOrigin opt_origin)
 ///////////////////////////////////////////////////////////////////////////////
 int ServerOption::Tune(PCSTR val)
 {
-	String			sval(val);
-	int				ival;
-	double			fval;
+	String sval(val);
+	int ival;
+	double fval;
 
-	switch (valType) 
+	switch (valType)
 	{
 	case valInt:
 		if (sval.ToInt(&ival) != TRUE)
@@ -868,17 +889,17 @@ int ServerOption::Tune(PCSTR val)
 		return 1;
 	case valEvent:
 		DoTuner();
-		return(1);
+		return (1);
 	default:
 		xpprintf("BUG: TuneOption %s has no varType\n", name);
-		return -1;	/* Operation undefined */
+		return -1; /* Operation undefined */
 	}
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ServerOption::AddListener(ServerOptionListener sol, 
+void ServerOption::AddListener(ServerOptionListener sol,
 							   ServerOptionActivator soa,
-							   void* hisThis)
+							   void *hisThis)
 {
 	if (!listeners)
 	{
@@ -890,9 +911,9 @@ void ServerOption::AddListener(ServerOptionListener sol,
 	}
 	else
 	{
-		Listener*	newListeners;
+		Listener *newListeners;
 		newListeners = new Listener[listenerCount + 1];
-		for (int i=0; i<listenerCount; i++)
+		for (int i = 0; i < listenerCount; i++)
 			newListeners[i] = listeners[i];
 		newListeners[listenerCount].listener = sol;
 		newListeners[listenerCount].activator = soa;
@@ -904,21 +925,21 @@ void ServerOption::AddListener(ServerOptionListener sol,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void ServerOption::RemoveListener(ServerOptionListener sol, void* hisThis)
+void ServerOption::RemoveListener(ServerOptionListener sol, void *hisThis)
 {
-	int		i;
-	int		j;
-	bool	match = false;
-	for (i=0; i<listenerCount; i++)
+	int i;
+	int j;
+	bool match = false;
+	for (i = 0; i < listenerCount; i++)
 	{
 		if (listeners[i].listener == sol && listeners[i].hisThis == hisThis)
 			match = true;
 	}
 	if (match)
 	{
-		Listener*	newListeners;
+		Listener *newListeners;
 		newListeners = new Listener[listenerCount - 1];
-		for (i=0, j=0; i<listenerCount; i++, j++)
+		for (i = 0, j = 0; i < listenerCount; i++, j++)
 		{
 			if (listeners[i].listener == sol && listeners[i].hisThis == hisThis)
 				j--;
@@ -928,7 +949,6 @@ void ServerOption::RemoveListener(ServerOptionListener sol, void* hisThis)
 		delete listeners;
 		listeners = newListeners;
 		listenerCount--;
-
 	}
 }
 
@@ -936,7 +956,7 @@ void ServerOption::RemoveListener(ServerOptionListener sol, void* hisThis)
 void ServerOption::NotifyListeners()
 {
 	int i;
-	for (i=0; i<listenerCount; i++)
+	for (i = 0; i < listenerCount; i++)
 	{
 		listeners[i].listener(listeners[i].hisThis, this);
 	}
@@ -947,10 +967,9 @@ void ServerOption::NotifyListeners()
 void ServerOption::Activate(bool onoff)
 {
 	int i;
-	for (i=0; i<listenerCount; i++)
+	for (i = 0; i < listenerCount; i++)
 	{
 		if (listeners[i].activator)
 			listeners[i].activator(listeners[i].hisThis, this, onoff);
 	}
 }
-
