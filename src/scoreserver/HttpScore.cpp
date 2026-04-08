@@ -10,7 +10,7 @@
  *      Jarrod Miller        <jarrod@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -92,12 +92,12 @@
 #include "StdAfx.h"
 
 #if defined(_WINDOWS) && !defined(_CYGWIN)
-#	include <windows.h>
-#	include <direct.h>
-#	include <io.h>
+#include <windows.h>
+#include <direct.h>
+#include <io.h>
 #else
-#	include <unistd.h>
-#	include <string.h>
+#include <unistd.h>
+#include <string.h>
 #endif
 
 #include <fcntl.h>
@@ -106,92 +106,91 @@
 #include "version.h"
 #include "error.h"
 #include "HttpScore.h"
-#include "xpprintf.h"		// for liveLogEntries
+#include "xpprintf.h" // for liveLogEntries
 #include "ScoreServerCfg.h"
 #include "ScoreServer.h"
 #include "ScoreServerNetClient.h"
 #include "engines/ScoreEngine.h"
 #include "engines/ScoreEngineCfg.h"
 
-PCSTR	s_about			= "about";
-PCSTR	s_logs			= "logs";
-PCSTR	s_xpName		= "xpName";
-PCSTR	s_xpPort		= "xpPort";
-PCSTR	s_ssName		= "ssName";
-PCSTR	s_ssPort		= "ssPort";
-PCSTR	s_logmem		= "logmem";
-PCSTR	s_loglevel		= "loglevel";
-PCSTR	s_logToFile		= "logToFile";
-PCSTR	s_es			= "es";			// engine selector
-PCSTR	s_config		= "config";
-PCSTR	s_admin			= "admin";
-PCSTR	s_scorelist		= "scorelist";
-PCSTR	s_playerline	= "playerline";
-PCSTR	s_pl			= "pl";
-PCSTR	s_cfgEngine		= "cfgEngine";
-PCSTR	s_refreshRate	= "refreshRate";
-PCSTR	s_welcomeHtml	= "welcomeHtml";
-PCSTR	s_SELECTED		= "SELECTED";
-PCSTR	s_CHECKED		= "CHECKED";
-PCSTR	s_NULL			= "";
-PCSTR	s_submit		= "submit";
-PCSTR	s_type			= "type";
-PCSTR	s_sort			= "sort";
-PCSTR	s_robots		= "robots";
-PCSTR	s_robotflag		= "robotflag";
-PCSTR	s_robottoggle	= "robottoggle";
-PCSTR	s_optprefix		= "opt-";
+PCSTR s_about = "about";
+PCSTR s_logs = "logs";
+PCSTR s_xpName = "xpName";
+PCSTR s_xpPort = "xpPort";
+PCSTR s_ssName = "ssName";
+PCSTR s_ssPort = "ssPort";
+PCSTR s_logmem = "logmem";
+PCSTR s_loglevel = "loglevel";
+PCSTR s_logToFile = "logToFile";
+PCSTR s_es = "es"; // engine selector
+PCSTR s_config = "config";
+PCSTR s_admin = "admin";
+PCSTR s_scorelist = "scorelist";
+PCSTR s_playerline = "playerline";
+PCSTR s_pl = "pl";
+PCSTR s_cfgEngine = "cfgEngine";
+PCSTR s_refreshRate = "refreshRate";
+PCSTR s_welcomeHtml = "welcomeHtml";
+PCSTR s_SELECTED = "SELECTED";
+PCSTR s_CHECKED = "CHECKED";
+PCSTR s_NULL = "";
+PCSTR s_submit = "submit";
+PCSTR s_type = "type";
+PCSTR s_sort = "sort";
+PCSTR s_robots = "robots";
+PCSTR s_robotflag = "robotflag";
+PCSTR s_robottoggle = "robottoggle";
+PCSTR s_optprefix = "opt-";
 
-extern	PCSTR	s_lineno;
-extern	PCSTR	s_nick;
-extern	PCSTR	s_score;
-extern	PCSTR	s_rank;
-extern	PCSTR	s_kdratio;
-extern	PCSTR	s_kills;
-extern	PCSTR	s_deaths;
-extern	PCSTR	s_sessions;
-extern	PCSTR	s_playtime;
-extern	PCSTR	s_lastvisit;
+extern PCSTR s_lineno;
+extern PCSTR s_nick;
+extern PCSTR s_score;
+extern PCSTR s_rank;
+extern PCSTR s_kdratio;
+extern PCSTR s_kills;
+extern PCSTR s_deaths;
+extern PCSTR s_sessions;
+extern PCSTR s_playtime;
+extern PCSTR s_lastvisit;
 
 ////////////////////////////////////////////////////////////////////////////////////////////
 typedef void (HttpScore::*commfunc)();
-typedef struct {
-	const char*	name;
-	commfunc	func;
+typedef struct
+{
+	const char *name;
+	commfunc func;
 } commfuncs;
 
 ////////////////////////////////////////////////////////////////////////////////////////////
 void HttpScore::DoCommand()
 {
-	String	s;
-	char*	ext;
+	String s;
+	char *ext;
 
-
-	commfuncs	cfs[] = {
-		{s_about,		&HttpScore::DoCommandAbout },
-		{s_config,		&HttpScore::DoCommandConfig },
-		{s_admin,		&HttpScore::DoCommandAdmin },
-		{s_scorelist,	&HttpScore::DoCommandScoreList },
-		{s_logs,		&HttpScore::DoCommandLogs },
-		{s_logmem,		&HttpScore::DoCommandLogMem },
-		{NULL}
-	};
+	commfuncs cfs[] = {
+		{s_about, &HttpScore::DoCommandAbout},
+		{s_config, &HttpScore::DoCommandConfig},
+		{s_admin, &HttpScore::DoCommandAdmin},
+		{s_scorelist, &HttpScore::DoCommandScoreList},
+		{s_logs, &HttpScore::DoCommandLogs},
+		{s_logmem, &HttpScore::DoCommandLogMem},
+		{NULL}};
 
 	LogHeaders(LOGMED);
 	s = command;
-	ext = strchr(s, '.');
+	ext = (char *)strchr(s, '.');
 	if (ext)
 		*ext = '\0';
 
-	commfuncs*	cf = cfs;
+	commfuncs *cf = cfs;
 
-	while(cf->name)
+	while (cf->name)
 	{
 		if (!strcasecmp(cf->name, s))
 		{
 			commfunc c = cf->func;
 			(this->*(cf->func))();
-				return;
+			return;
 		}
 		cf++;
 	}
@@ -226,15 +225,15 @@ void HttpScore::PrintServer()
 void HttpScore::TokenSubst(String s)
 {
 	// Trace("Substituting: \"%s\"\n", (PCSTR)s);
-	ObjList	opts;
-	char*	paren;
+	ObjList opts;
+	char *paren;
 	if ((paren = strchr(s, '?')) != NULL)
 	{
 		*paren = '\0';
-		String	sopts;
+		String sopts;
 		sopts = &paren[1];
 		ParseGetOpts(opts, sopts);
-		//Trace("sopts=<%s>\n", (PCSTR)sopts);
+		// Trace("sopts=<%s>\n", (PCSTR)sopts);
 	}
 	if (!strcmp(s, s_pl))
 		HandlePlayer(opts);
@@ -259,7 +258,7 @@ void HttpScore::DoCommandAbout()
 	printf("<HTML><BODY BGCOLOR=\"#C0A0A0\">"
 		   "The <I>XPilot5 Score Server</I><P>"
 		   "Version" VERSION
-//		   "<BR>Build Date" VERSION_BUILDDATE
+		   //		   "<BR>Build Date" VERSION_BUILDDATE
 		   "</BODY></HTML>");
 }
 
@@ -272,9 +271,9 @@ void HttpScore::DoCommandScoreList()
 ////////////////////////////////////////////////////////////////////////////////////////////
 void HttpScore::HandlePlayerLine()
 {
-	LString*	sort = (LString*)args.Find(s_sort);
-	LString*	robots = (LString*)args.Find(s_robots);
-	int	sortType = PlayerSortByRank;
+	LString *sort = (LString *)args.Find(s_sort);
+	LString *robots = (LString *)args.Find(s_robots);
+	int sortType = PlayerSortByRank;
 	if (sort)
 	{
 		if (!strcmp(sort->s, s_nick))
@@ -297,57 +296,56 @@ void HttpScore::HandlePlayerLine()
 	rankList = new ObjList;
 	sortedList = new ObjList;
 	playerList = new ObjList;
-	
+
 	if (robots && robots->s[0] == 'n')
 	{
-		ObjSortable* o = (ObjSortable*)theApp.scoreEngine->playerList.GetHead();
+		ObjSortable *o = (ObjSortable *)theApp.scoreEngine->playerList.GetHead();
 		while (o)
 		{
-			SEPlayer* sep = (SEPlayer*)o;
+			SEPlayer *sep = (SEPlayer *)o;
 			if (sep->playerType != PlayerRobot)
 			{
-				ObjSortable*	newo = new ObjSortable;
+				ObjSortable *newo = new ObjSortable;
 				newo->o = o;
 
 				playerList->Add(newo);
 			}
-			o = (ObjSortable*)o->GetNext();
+			o = (ObjSortable *)o->GetNext();
 		}
-		
 	}
 	else
 	{
-		ObjSortable* o = (ObjSortable*)theApp.scoreEngine->playerList.GetHead();
+		ObjSortable *o = (ObjSortable *)theApp.scoreEngine->playerList.GetHead();
 		while (o)
 		{
-			ObjSortable*	newo = new ObjSortable;
+			ObjSortable *newo = new ObjSortable;
 			newo->o = o;
 			playerList->Add(newo);
-			o = (ObjSortable*)o->GetNext();
+			o = (ObjSortable *)o->GetNext();
 		}
 	}
 	theApp.scoreEngine->playerList.SortObjInto(*rankList, PlayerSortByRank);
 	playerList->SortSortableInto(*sortedList, sortType);
-	currentLine = (ObjSortable*)sortedList->GetHead();
+	currentLine = (ObjSortable *)sortedList->GetHead();
 	currentLineNumber = 0;
 	while (currentLine)
 	{
-		currentPlayer = (SEPlayer*)currentLine->o;
+		currentPlayer = (SEPlayer *)currentLine->o;
 		if (currentPlayer->isPlaying)
 			printf("<FONT COLOR=\"00FF00\">");
 		ProcessFile("/playerline.html");
 		if (currentPlayer->isPlaying)
 			printf("</FONT>");
-		currentLine = (ObjSortable*)currentLine->GetNext();
+		currentLine = (ObjSortable *)currentLine->GetNext();
 		currentLineNumber++;
 	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////
-void HttpScore::HandlePlayer(const ObjList& opts)
+void HttpScore::HandlePlayer(const ObjList &opts)
 {
-	String	value;
-	LString*	type = (LString*)opts.Find(s_type);
+	String value;
+	LString *type = (LString *)opts.Find(s_type);
 	if (!type)
 	{
 		value = " *No type for player field lookup* ";
@@ -361,7 +359,7 @@ void HttpScore::HandlePlayer(const ObjList& opts)
 	}
 	else if (!strcmp(type->s, s_rank))
 	{
-		ObjSortable*	obj = (ObjSortable*)rankList->FindSortable(currentPlayer->name);
+		ObjSortable *obj = (ObjSortable *)rankList->FindSortable(currentPlayer->name);
 		value = rankList->Index(obj) + 1;
 		value.Format(opts);
 	}
@@ -372,9 +370,9 @@ void HttpScore::HandlePlayer(const ObjList& opts)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////
-void HttpScore::HandleServerOpt(const ObjList& opts, const String opt)
+void HttpScore::HandleServerOpt(const ObjList &opts, const String opt)
 {
-	String	value;
+	String value;
 	bool ret = theApp.netClient->GetServerOptions()->GetValue(opt, value);
 	if (!ret)
 	{
@@ -386,14 +384,13 @@ void HttpScore::HandleServerOpt(const ObjList& opts, const String opt)
 	printf(value);
 }
 
-
 ////////////////////////////////////////////////////////////////////////////////////////////
 void HttpScore::HandleRobotToggle()
 {
-	LString*	robots = (LString*)args.Find(s_robots);
-	LString*	sort = (LString*)args.Find(s_sort);
-	String	robout;
-	String	sortout = "?sort=rank";
+	LString *robots = (LString *)args.Find(s_robots);
+	LString *sort = (LString *)args.Find(s_sort);
+	String robout;
+	String sortout = "?sort=rank";
 	if (robots && robots->s[0] == 'n')
 		robout.printf("&%s=y", s_robots);
 	else
@@ -407,7 +404,7 @@ void HttpScore::HandleRobotToggle()
 ////////////////////////////////////////////////////////////////////////////////////////////
 void HttpScore::HandleRobotFlag()
 {
-	LString*	robots = (LString*)args.Find(s_robots);
+	LString *robots = (LString *)args.Find(s_robots);
 	if (robots)
 		printf("&%s=%s", s_robots, (PCSTR)robots->s);
 }
@@ -421,9 +418,8 @@ void HttpScore::PrintConfigHead(PCSTR which)
 		   "<LINK rel=\"stylesheet\" href=\"/g/styles.css\" type=\"text/css\">\n"
 		   "<BODY>\n"
 		   "<CENTER><H1>%s</H1><HR></CENTER>\n",
-		which, which);
+		   which, which);
 }
-
 
 ////////////////////////////////////////////////////////////////////////////////////////////
 void HttpScore::DoCommandConfig()
@@ -431,20 +427,20 @@ void HttpScore::DoCommandConfig()
 	Print200html();
 	PrintConfigHead("XPScoreServer Config");
 
-	bool	helpText = true;
-	bool	mustRestart = false;
+	bool helpText = true;
+	bool mustRestart = false;
 	// handle any any inbound strings with the GET
-	LString*	l;
-	String		s;
-	int			i;
+	LString *l;
+	String s;
+	int i;
 
 	// check for new values on submit
-	if (l = (LString*)args.Find(s_submit))
+	if (l = (LString *)args.Find(s_submit))
 	{
 		if (!AuthOK(authAdmin))
 			return;
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_xpName))
+		if (l = (LString *)args.Find(s_xpName))
 		{
 			s = l->s;
 			s.Detox();
@@ -455,7 +451,7 @@ void HttpScore::DoCommandConfig()
 			}
 		}
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_xpPort))
+		if (l = (LString *)args.Find(s_xpPort))
 		{
 			sscanf(l->s, "%d", &i);
 			if (theApp.cfg.xpServerPort != i)
@@ -465,7 +461,7 @@ void HttpScore::DoCommandConfig()
 			}
 		}
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_ssName))
+		if (l = (LString *)args.Find(s_ssName))
 		{
 			s = l->s;
 			s.Detox();
@@ -476,7 +472,7 @@ void HttpScore::DoCommandConfig()
 			}
 		}
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_ssPort))
+		if (l = (LString *)args.Find(s_ssPort))
 		{
 			sscanf(l->s, "%d", &i);
 			if (theApp.cfg.webPort != i)
@@ -486,22 +482,22 @@ void HttpScore::DoCommandConfig()
 			}
 		}
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_loglevel))
+		if (l = (LString *)args.Find(s_loglevel))
 			sscanf(l->s, "%d", &theApp.cfg.logLevel);
 		logLevel = theApp.cfg.logLevel;
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_logToFile))
+		if (l = (LString *)args.Find(s_logToFile))
 			theApp.cfg.logToFile = TRUE;
 		else
 			theApp.cfg.logToFile = FALSE;
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_welcomeHtml))
+		if (l = (LString *)args.Find(s_welcomeHtml))
 		{
 			theApp.cfg.welcomeHtml = l->s;
 			theApp.cfg.welcomeHtml.Detox();
 		}
 		////////////////////////////////////////////////
-		if (l = (LString*)args.Find(s_es))
+		if (l = (LString *)args.Find(s_es))
 		{
 			s = l->s;
 			s.Detox();
@@ -525,7 +521,7 @@ void HttpScore::DoCommandConfig()
 
 	/////////////////////////
 	printf("<TR><TD>XPilot server name</TD><TD><INPUT TYPE=text NAME=%s size=20 value=%s></TD>\n",
-		s_xpName, (PCSTR)theApp.cfg.xpServerName);
+		   s_xpName, (PCSTR)theApp.cfg.xpServerName);
 	if (helpText)
 		printf("<TD>The name of the machine that is running the XPilot Server "
 			   " we want to connect to.  Usually <I>localhost</I> is good. "
@@ -534,7 +530,7 @@ void HttpScore::DoCommandConfig()
 
 	/////////////////////////
 	printf("<TR><TD>XPilot server port</TD><TD><INPUT TYPE=text NAME=%s size=20 value=%d></TD>\n",
-		s_xpPort, (PCSTR)theApp.cfg.xpServerPort);
+		   s_xpPort, (PCSTR)theApp.cfg.xpServerPort);
 	if (helpText)
 		printf("<TD>The UDP port that the XPilot server is running on. "
 			   " Usually <I>15345</I> is good."
@@ -543,7 +539,7 @@ void HttpScore::DoCommandConfig()
 
 	/////////////////////////
 	printf("<TR><TD>ScoreServer server name</TD><TD><INPUT TYPE=text NAME=%s size=20 value=%s></TD>\n",
-		s_ssName, (PCSTR)theApp.cfg.webHost);
+		   s_ssName, (PCSTR)theApp.cfg.webHost);
 	if (helpText)
 		printf("<TD>The name of the machine that is running the XPilot ScoreServer"
 			   " (our name).  You probably don't want <I>localhost</I>"
@@ -554,7 +550,7 @@ void HttpScore::DoCommandConfig()
 
 	/////////////////////////
 	printf("<TR><TD>ScoreServer HTTP port<TD><INPUT TYPE=text NAME=%s size=5 value=%d></TD>\n",
-		s_ssPort, theApp.cfg.webPort);
+		   s_ssPort, theApp.cfg.webPort);
 	if (helpText)
 		printf("<TD>The HTTP port that the ScoreServer listens on for web requests."
 			   " The default is <I>15346</I>"
@@ -569,33 +565,33 @@ void HttpScore::DoCommandConfig()
 		   "<OPTION value=3 %s>Medium\n"
 		   "<OPTION value=4 %s>Lots\n"
 		   "<OPTION value=5 %s>Maximum</SELECT></TD>\n",
-		s_loglevel,
-		theApp.cfg.logLevel == LOGNONE ? s_SELECTED : "",
-		theApp.cfg.logLevel == LOGERR ? s_SELECTED : "",
-		theApp.cfg.logLevel == LOGMIN ? s_SELECTED : "",
-		theApp.cfg.logLevel == LOGMED ? s_SELECTED : "",
-		theApp.cfg.logLevel == LOGLOTS ? s_SELECTED : "",
-		theApp.cfg.logLevel == LOGMAX ? s_SELECTED : "");
+		   s_loglevel,
+		   theApp.cfg.logLevel == LOGNONE ? s_SELECTED : "",
+		   theApp.cfg.logLevel == LOGERR ? s_SELECTED : "",
+		   theApp.cfg.logLevel == LOGMIN ? s_SELECTED : "",
+		   theApp.cfg.logLevel == LOGMED ? s_SELECTED : "",
+		   theApp.cfg.logLevel == LOGLOTS ? s_SELECTED : "",
+		   theApp.cfg.logLevel == LOGMAX ? s_SELECTED : "");
 	if (helpText)
 		printf("<TD ROWSPAN=2>System logging options</TD>");
 	printf("</TR>\n");
 
 	/////////////////////////
 	printf("<TR><TD><INPUT TYPE=CHECKBOX name=%s %s>Write logs to File\n",
-		s_logToFile, theApp.cfg.logToFile ? s_CHECKED : "");
+		   s_logToFile, theApp.cfg.logToFile ? s_CHECKED : "");
 
 	/////////////////////////
 	printf(" <SELECT NAME=logType>"
 		   "<OPTION value=0 %s>Append"
 		   "<OPTION value=1 %s>Overwrite</SELECT></TD>\n",
-		theApp.cfg.logType == LOGAPPEND ? s_SELECTED : "",
-		theApp.cfg.logType == LOGOVERWRITE ? s_SELECTED : "");
+		   theApp.cfg.logType == LOGAPPEND ? s_SELECTED : "",
+		   theApp.cfg.logType == LOGOVERWRITE ? s_SELECTED : "");
 	printf("</TR>\n");
 
 	/////////////////////////
 	printf("<TR><TD>Welcome Page</TD>"
 		   "<TD><INPUT TYPE=text NAME=%s size=20 value=%s></TD>\n",
-			s_welcomeHtml, (PCSTR)theApp.cfg.welcomeHtml);
+		   s_welcomeHtml, (PCSTR)theApp.cfg.welcomeHtml);
 	if (helpText)
 		printf("<TD>Name of the main welcome frame (if different than default)</TD>");
 	printf("</TR>\n");
@@ -608,22 +604,23 @@ void HttpScore::DoCommandConfig()
 	printf("<P><TABLE BORDER=1>\n");
 	printf("<TR><TD COLSPAN=3><CENTER><FONT SIZE=+2>Score Engine Selector</FONT></CENTER></TD></TR>\n");
 	printf("<TR><TD>Name</TD><TD>Select</TD><TD>Description</TD></TR>\n");
-	ScoreEngineCfg* secfg = (ScoreEngineCfg*)theApp.selector.list.GetHead();
+	ScoreEngineCfg *secfg = (ScoreEngineCfg *)theApp.selector.list.GetHead();
 	while (secfg)
 	{
 		printf("<TR><TD>%s</TD><TD><INPUT TYPE=radio name=%s value=\"%s\" %s></TD><TD>%s</TD></TR>\n",
-			(PCSTR)secfg->name, s_es,
-			(PCSTR)secfg->name,
-			(secfg == theApp.selector.GetSelectedSECfg()) ? s_CHECKED : s_NULL,
-			secfg->description);
-		secfg = (ScoreEngineCfg*)secfg->GetNext();
+			   (PCSTR)secfg->name, s_es,
+			   (PCSTR)secfg->name,
+			   (secfg == theApp.selector.GetSelectedSECfg()) ? s_CHECKED : s_NULL,
+			   secfg->description);
+		secfg = (ScoreEngineCfg *)secfg->GetNext();
 	}
 	printf("</TABLE>\n");
-//	if (AuthenticateUser(authAdmin))
+	//	if (AuthenticateUser(authAdmin))
 	if (AuthOK(authAdmin))
 	{
 		printf("<INPUT TYPE=RESET Value=\"Reset Values\">"
-			   "<input type=submit width=100 name=%s Value=\"Commit Changes\">", s_submit);
+			   "<input type=submit width=100 name=%s Value=\"Commit Changes\">",
+			   s_submit);
 	}
 	printf("</CENTER></FORM>\n");
 	printf("</BODY></HTML>\n");
@@ -633,18 +630,18 @@ void HttpScore::DoCommandConfig()
 void HttpScore::DoCommandAdmin()
 {
 	Print200html();
-	String	s;
+	String s;
 	s.printf("XPScoreServer %s Score Engine Administration",
-		theApp.scoreEngine->GetTitle());
+			 theApp.scoreEngine->GetTitle());
 	PrintConfigHead(s);
 
-	bool	helpText = true;
-	bool	mustRestart = false;
+	bool helpText = true;
+	bool mustRestart = false;
 	// handle any any inbound strings with the GET
-	LString*	l;
+	LString *l;
 
 	// check for new values on submit
-	if (l = (LString*)args.Find(s_submit))
+	if (l = (LString *)args.Find(s_submit))
 	{
 		if (!AuthOK(authAdmin))
 			return;
@@ -658,7 +655,7 @@ void HttpScore::DoCommandAdmin()
 
 	printf("<A HREF=\"/\">Up to ScoreServer Home page</A><P>\n");
 	printf("<CENTER><TABLE WIDTH=\"70%%\"><TR><TD>%s</TD><TR></TABLE></CENTER>\n",
-		theApp.scoreEngine->GetDescription());
+		   theApp.scoreEngine->GetDescription());
 	printf("<P>\n");
 	theApp.scoreEngine->OnAdminPrintTop(this);
 	// Do the form
@@ -672,23 +669,22 @@ void HttpScore::DoCommandAdmin()
 	if (AuthOK(authAdmin))
 	{
 		printf("<BR><INPUT TYPE=RESET Value=\"Reset Values\">"
-			   "<input type=submit width=100 name=%s Value=\"Commit Changes\">", s_submit);
+			   "<input type=submit width=100 name=%s Value=\"Commit Changes\">",
+			   s_submit);
 	}
 	printf("</CENTER></FORM>\n");
 	printf("</BODY></HTML>\n");
-
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////
-void HttpScore::PrintLogHead(const char* which)
+void HttpScore::PrintLogHead(const char *which)
 {
 
 	printf("<HTML>"
-		"<BODY BACKGROUND=\"/g/xpback.png\" BGCOLOR=\"#000000\" TEXT=\"#FFFFFF\""
-		"VLINK=\"#bbaa99\" LINK=\"#ffaa00\" ALINK=\"#ff0000\" RGB=\"#000000\">"
+		   "<BODY BACKGROUND=\"/g/xpback.png\" BGCOLOR=\"#000000\" TEXT=\"#FFFFFF\""
+		   "VLINK=\"#bbaa99\" LINK=\"#ffaa00\" ALINK=\"#ff0000\" RGB=\"#000000\">"
 		   "<CENTER><FONT SIZE=+3>Logs%s%s</FONT><HR></CENTER>\n",
-		*which ? " - " : "", which);
-
+		   *which ? " - " : "", which);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////
@@ -702,19 +698,19 @@ void HttpScore::DoCommandLogs()
 ////////////////////////////////////////////////////////////////////////////////////////////
 void HttpScore::DoCommandLogMem()
 {
-	char	s[64];
+	char s[64];
 	sprintf(s, "Last %d", GetCfg()->liveLogEntries);
 	Print200html();
 	PrintLogHead(s);
 
 	printf("<PRE>");
-	LString*	ls = (LString*)logEntries.GetHead();
+	LString *ls = (LString *)logEntries.GetHead();
 	while (ls)
 	{
 		String s;
-		int		l = ls->s.GetLength();
-		int		i;
-		for (i=0; i<l; i++)
+		int l = ls->s.GetLength();
+		int i;
+		for (i = 0; i < l; i++)
 		{
 			if (ls->s[i] == '<')
 				s += "&lt;";
@@ -724,7 +720,7 @@ void HttpScore::DoCommandLogMem()
 				s += ls->s[i];
 		}
 		send((PCSTR)s, s.GetLength());
-		ls = (LString*)ls->GetNext();
+		ls = (LString *)ls->GetNext();
 	}
 	printf("</PRE></BODY></HTML>\n");
 }

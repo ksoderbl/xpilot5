@@ -10,7 +10,7 @@
  *      Jarrod Miller        <jarrod@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
- *      Bjørn Stabell        <bjoern@xpilot.org>
+ *      Bjï¿½rn Stabell        <bjoern@xpilot.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -68,49 +68,54 @@
 #include "ScoreServerNetClient.h"
 #include "NetServer.h"
 
-PCSTR	szAppName = "xpscoreserver";
-extern	PCSTR	s_HttpListen;
-bool	terminateFlag = false;
+PCSTR szAppName = "xpscoreserver";
+extern PCSTR s_HttpListen;
+bool terminateFlag = false;
 
 #if 0
-#define	SOTRACE	xpprintf
+#define SOTRACE xpprintf
 #else
-#define	SOTRACE
+#define SOTRACE
 #endif
 
-#define	_fdadd(_s, _a) \
-	if (_s) { \
+#define _fdadd(_s, _a)                         \
+	if (_s)                                    \
+	{                                          \
 		/*SOTRACE("_fdadd socket %d\n", _s);*/ \
-		FD_SET(_s, &_a); \
-		if (_s > maxfd) maxfd = _s; \
-		if (_s < minfd) minfd = _s; }
+		FD_SET(_s, &_a);                       \
+		if (_s > maxfd)                        \
+			maxfd = _s;                        \
+		if (_s < minfd)                        \
+			minfd = _s;                        \
+	}
 
-static	void	Handle_signal(int signo);
+static void Handle_signal(int signo);
 
 ////////////////////////////////////////////////////////////////////////////////
-static	void main_loop()
+static void main_loop()
 {
-	HttpListen*		n;
-	ScoreServerNetClient*	sc;
+	HttpListen *n;
+	ScoreServerNetClient *sc;
 
-	while(1)
+	while (1)
 	{
-		fd_set	selset;
-		fd_set	readmask;
-		fd_set	exceptset;
-		fd_set	exceptmask;
+		fd_set selset;
+		fd_set readmask;
+		fd_set exceptset;
+		fd_set exceptmask;
 
-		struct	timeval	tv;
-		unsigned int		maxfd = 1;
-		unsigned int		minfd = ~0;
-		int		i;
-		int		retsel;;
+		struct timeval tv;
+		unsigned int maxfd = 1;
+		unsigned int minfd = ~0;
+		int i;
+		int retsel;
+		;
 
 		tv.tv_sec = 0;
-		tv.tv_usec = 100000;	// 1/10 second
+		tv.tv_usec = 100000; // 1/10 second
 
-//		tv.tv_sec = 2;			// ! DIK: Using slow timeouts crashes the NT server while connecting
-//		tv.tv_usec = 0000000;
+		//		tv.tv_sec = 2;			// ! DIK: Using slow timeouts crashes the NT server while connecting
+		//		tv.tv_usec = 0000000;
 
 		if (terminateFlag)
 			break;
@@ -118,30 +123,30 @@ static	void main_loop()
 
 		FD_ZERO(&selset);
 
-		Obj* o = netList.GetHead();
+		Obj *o = netList.GetHead();
 		while (o)
 		{
 			if (o->type == s_HttpListen)
 			{
-				n = (HttpListen*) o;
-				for (i=0; i<SOMAXCONN; i++)
+				n = (HttpListen *)o;
+				for (i = 0; i < SOMAXCONN; i++)
 				{
 					if (n->connectsock[i])
 						SOTRACE("select: http adding %d\n", n->connectsock[i]);
 					_fdadd(n->connectsock[i], selset);
 					// _fdadd(n->connectsock[i], exceptset);
 				}
-				//SOTRACE("select: add httplistensock %d\n", n->listensock);
+				// SOTRACE("select: add httplistensock %d\n", n->listensock);
 				_fdadd(n->listensock, selset);
 				// _fdadd(n->listensock, exceptset);
 			}
 			if (o->type == s_ScoreServerNetClient)
 			{
-				sc = (ScoreServerNetClient*)o;
+				sc = (ScoreServerNetClient *)o;
 				if (sc->IsConnected())
 				{
 					_fdadd(sc->GetRBufSockFd(), selset);
-					//SOTRACE("select: add netClient sock %d\n", sc->GetRBufSockFd());
+					// SOTRACE("select: add netClient sock %d\n", sc->GetRBufSockFd());
 				}
 			}
 
@@ -150,8 +155,8 @@ static	void main_loop()
 
 		readmask = selset;
 		exceptmask = exceptset;
-		retsel = select(maxfd+1, &readmask, 0, 0, &tv);
-		
+		retsel = select(maxfd + 1, &readmask, 0, 0, &tv);
+
 		if (retsel < 0)
 		{
 			xpprintf("select error %d (%s)\n", errno, GetSockErrText(errno));
@@ -160,13 +165,13 @@ static	void main_loop()
 		if (retsel == 0)
 		{
 			theApp.TimerTick();
-			continue;		// timeout
+			continue; // timeout
 		}
-		for (i=minfd; i<maxfd+1; i++)
+		for (i = minfd; i < maxfd + 1; i++)
 		{
-			if (FD_ISSET(i, &readmask)) 
+			if (FD_ISSET(i, &readmask))
 			{
-				n = FindHttpListener();		// should eventually be type network
+				n = FindHttpListener(); // should eventually be type network
 				if (n)
 				{
 					if (i == n->listensock)
@@ -177,7 +182,7 @@ static	void main_loop()
 						continue;
 					}
 				}
-				Http* h = FindHttpBySock(i);
+				Http *h = FindHttpBySock(i);
 				if (h)
 				{
 					SOTRACE("http read on socket %d\n", i);
@@ -201,7 +206,7 @@ static	void main_loop()
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int	main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
 	theApp.Startup();
 
@@ -229,7 +234,7 @@ void TerminateScoreServer()
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-static char	*sigtext[]= {
+static const char *sigtext[] = {
 	"SIGNULL",
 	"SIGHUP",
 	"SIGINT",
@@ -261,14 +266,12 @@ static char	*sigtext[]= {
 	"SIGWINCH",
 	"SIGIO/POLL",
 	"SIGPWR",
-	"SIGUNUSED"
-};
+	"SIGUNUSED"};
 
 ////////////////////////////////////////////////////////////////////////////////
-static void	Handle_signal(int signo)
+static void Handle_signal(int signo)
 {
-	xpprintf("%sScoreServer: Shutdown on signal %d %s\n", showtime(), signo, sigtext[signo&31]);
+	xpprintf("%sScoreServer: Shutdown on signal %d %s\n", showtime(), signo, sigtext[signo & 31]);
 	theApp.Shutdown();
 	exit(0);
 }
-
